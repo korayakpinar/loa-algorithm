@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 9: Quantum Nomad Experience</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.6);
+            --red: #ff3333;
+            --bg-dark: #010103;
+            --glass: rgba(10, 10, 15, 0.9);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === ANA SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #05050a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            transform-origin: center center;
+        }
+
+        /* === ARKA PLAN CANVAS === */
+        .canvas-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        canvas#nomad-universe {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === ÜST HEADER === */
+        .header-box {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            padding-left: 40px;
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .header-content {
+            border-left: 4px solid var(--gold);
+            padding-left: 20px;
+        }
+
+        .sub-tag {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 5px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === HUD PANELLERİ (ÜSTTE HİZALANMIŞ) === */
+        .hud-panel {
+            position: absolute;
+            top: 110px;
+            /* Her iki panel de aynı hizada */
+            /* Opaklık düşürüldü, arkadaki nokta görünecek */
+            background: rgba(10, 10, 15, 0.6);
+            border: 1px solid var(--border);
+            padding: 18px;
+            width: 280px;
+            backdrop-filter: blur(5px);
+            z-index: 10;
+            animation: panelPulse 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes panelPulse {
+            from {
+                box-shadow: 0 0 5px rgba(255, 215, 0, 0.1);
+                border-color: var(--border);
+            }
+
+            to {
+                box-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+                border-color: rgba(255, 215, 0, 0.3);
+            }
+        }
+
+        .p-left {
+            left: 40px;
+            border-top: 3px solid var(--gold);
+        }
+
+        .p-right {
+            right: 40px;
+            border-top: 3px solid var(--red);
+            text-align: right;
+        }
+
+        .p-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 13px;
+            color: var(--gold);
+            margin-bottom: 12px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            text-transform: uppercase;
+        }
+
+        .p-right .p-title {
+            flex-direction: row-reverse;
+            color: var(--red);
+        }
+
+        .p-body {
+            font-size: 14px;
+            color: #ccc;
+            line-height: 1.5;
+            font-weight: 500;
+        }
+
+        /* === FORMÜL HUD (ALT) === */
+        .formula-hud {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid var(--gold);
+            padding: 12px 50px;
+            border-radius: 4px;
+            text-align: center;
+            z-index: 25;
+            box-shadow: 0 0 30px var(--gold-glow);
+        }
+
+        .math {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 18px;
+            color: #fff;
+        }
+
+        .hl {
+            color: var(--gold);
+            font-weight: bold;
+            text-shadow: 0 0 10px var(--gold);
+        }
+
+        /* === FOOTER === */
+        .footer-bar {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            z-index: 30;
+        }
+
+        .f-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 1px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- SİMÜLASYON AKSİYONU -->
+        <div class="canvas-layer">
+            <canvas id="nomad-universe"></canvas>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header-box">
+            <div class="header-content">
+                <span class="sub-tag">LOA OPERATÖRLERİ // 09</span>
+                <div class="main-title">GÖÇEBE <span>DAVRANIŞI</span></div>
+            </div>
+        </div>
+
+        <!-- HUD PANELLERİ -->
+        <div class="hud-panel p-left">
+            <div class="p-title">EXPLORATION MODE <span>SCANNING</span></div>
+            <div class="p-body">
+                Göçebe aslanlar, arama uzayında stokastik (rastgele) sıçramalar gerçekleştirerek yerel optimum
+                noktalarına takılmayı engeller ve global çözümü keşfeder.
+            </div>
+        </div>
+
+        <div class="hud-panel p-right">
+            <div class="p-title">STOCHASTIC LOGIC <span>VALIDATING</span></div>
+            <div class="p-body">
+                Her yeni konumun fitness değeri anlık olarak hesaplanır. Sadece mevcut en iyi konumdan daha verimli olan
+                çözümler sistem tarafından kabul edilir.
+            </div>
+        </div>
+
+        <!-- FORMÜL HUD -->
+        <div class="formula-hud">
+            <div class="math">
+                L<sub style="font-size:11px;">new</sub> = Min + (Max - Min) × <span class="hl">rand(0, 1)</span>
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-bar">
+            <div class="f-text">>> DURUM: AKTİF</div>
+            <div class="f-text">LION OPTIMIZATION ALGORITHM // QUANTUM_NOMAD_UNIT</div>
+        </div>
+
+    </div>
+
+    <script>
+        // === OTOMATİK ÖLÇEKLENDİRME ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('nomad-universe');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 960 * dpr; canvas.height = 540 * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = 960; const h = 540;
+            let time = 0;
+
+            // --- CONFIG ---
+            // Arama Uzayı Tanımları (2D Izgara)
+            const COLS = 20;
+            const ROWS = 10;
+            const CELL_SIZE = 30;
+            const GAP = 5;
+
+            // Izgarayı merkeze yerleştir
+            const gridW = COLS * (CELL_SIZE + GAP) - GAP;
+            const gridH = ROWS * (CELL_SIZE + GAP) - GAP;
+            const startX = (w - gridW) / 2;
+            const startY = (h - gridH) / 2;
+
+            // Gezgin Nokta
+            let nomad = {
+                col: Math.floor(COLS / 2),
+                row: Math.floor(ROWS / 2),
+                x: 0, y: 0, // Piksel pozisyonu (interpolasyon için)
+                targetCol: Math.floor(COLS / 2),
+                targetRow: Math.floor(ROWS / 2),
+                timer: 0,
+                path: [] // Ziyaret geçmişi
+            };
+
+            // Başlangıç pozisyonunu ayarla
+            nomad.x = startX + nomad.col * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+            nomad.y = startY + nomad.row * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+
+            function draw() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.02;
+
+                // 1. KOORDİNAT EKSENLERİ
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.lineWidth = 1;
+
+                // Y Ekseni
+                ctx.beginPath();
+                ctx.moveTo(startX - 30, startY + gridH + 30);
+                ctx.lineTo(startX - 30, startY - 20);
+                ctx.stroke();
+                // X Ekseni
+                ctx.beginPath();
+                ctx.moveTo(startX - 30, startY + gridH + 30);
+                ctx.lineTo(startX + gridW + 30, startY + gridH + 30);
+                ctx.stroke();
+
+                // Eksen Yazıları
+                ctx.fillStyle = '#666';
+                ctx.font = '10px Share Tech Mono-TR';
+                ctx.fillText('0', startX - 45, startY + gridH + 35);
+                ctx.fillText('X (Search Space)', startX + gridW, startY + gridH + 45);
+                ctx.fillText('Y (Cost)', startX - 45, startY - 25);
+
+
+                // 2. SEARCH SPACE GRID (Arama Uzayı Kareleri)
+                for (let i = 0; i < COLS; i++) {
+                    for (let j = 0; j < ROWS; j++) {
+                        const cellX = startX + i * (CELL_SIZE + GAP);
+                        const cellY = startY + j * (CELL_SIZE + GAP);
+
+                        // Renk Efekti: Fitness değerine göre hafif renk değişimi simülasyonu
+                        // Basit perlin noise benzeri bir şey
+                        const val = Math.sin(i * 0.3) * Math.cos(j * 0.3) * 0.5 + 0.5;
+                        const alpha = 0.1 + val * 0.15;
+
+                        ctx.fillStyle = `rgba(100, 100, 150, ${alpha})`;
+
+                        // Nomad buradaysa highlight
+                        if (i === nomad.col && j === nomad.row) {
+                            ctx.fillStyle = 'rgba(255, 215, 0, 0.2)'; // Gold highlight
+                            ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(255, 215, 0, 0.5)';
+                        } else {
+                            ctx.shadowBlur = 0;
+                        }
+
+                        // Kareyi Çiz
+                        ctx.fillRect(cellX, cellY, CELL_SIZE, CELL_SIZE);
+
+                        // Kenarlık
+                        ctx.strokeStyle = `rgba(255, 255, 255, 0.05)`;
+                        ctx.strokeRect(cellX, cellY, CELL_SIZE, CELL_SIZE);
+                    }
+                }
+                ctx.shadowBlur = 0;
+
+
+                // 3. NOMAD HAREKET MANTIĞI
+                nomad.timer++;
+                if (nomad.timer > 60) { // Her 60 karede bir (yaklaşık 1 sn) hareket et
+                    nomad.timer = 0;
+
+                    // Geçmişe ekle
+                    nomad.path.push({ c: nomad.col, r: nomad.row });
+                    if (nomad.path.length > 10) nomad.path.shift();
+
+                    // Rastgele yeni hedef (Tüm uzayda herhangi bir yer olabilir - Nomad özelliği)
+                    nomad.targetCol = Math.floor(Math.random() * COLS);
+                    nomad.targetRow = Math.floor(Math.random() * ROWS);
+                }
+
+                // Hareket Animasyonu (Lerp)
+                const targetPixelX = startX + nomad.targetCol * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+                const targetPixelY = startY + nomad.targetRow * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+
+                nomad.x += (targetPixelX - nomad.x) * 0.1;
+                nomad.y += (targetPixelY - nomad.y) * 0.1;
+
+                // Anlık bulunduğu kareyi güncelle (Görsel highlight için)
+                nomad.col = Math.round((nomad.x - startX - CELL_SIZE / 2) / (CELL_SIZE + GAP));
+                nomad.row = Math.round((nomad.y - startY - CELL_SIZE / 2) / (CELL_SIZE + GAP));
+
+
+                // 4. PATH (İz) ÇİZİMİ
+                if (nomad.path.length > 0) {
+                    ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)';
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    // Geçmiş noktaları piksel koordinatına çevir
+                    nomad.path.forEach((p, idx) => {
+                        const px = startX + p.c * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+                        const py = startY + p.r * (CELL_SIZE + GAP) + CELL_SIZE / 2;
+                        if (idx === 0) ctx.moveTo(px, py);
+                        else ctx.lineTo(px, py);
+                    });
+                    // Mevcut konuma bağla
+                    ctx.lineTo(nomad.x, nomad.y);
+                    ctx.stroke();
+                }
+
+                // 5. NOMAD NOKTASI
+                ctx.fillStyle = '#FFD700';
+                ctx.shadowBlur = 15; ctx.shadowColor = '#FFD700';
+                ctx.beginPath(); ctx.arc(nomad.x, nomad.y, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Hedef İşaretleyici (Ghost)
+                ctx.strokeStyle = 'rgba(255, 51, 51, 0.6)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([3, 3]);
+                ctx.beginPath();
+                ctx.rect(
+                    startX + nomad.targetCol * (CELL_SIZE + GAP),
+                    startY + nomad.targetRow * (CELL_SIZE + GAP),
+                    CELL_SIZE, CELL_SIZE
+                );
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Koordinat Bilgisi
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Share Tech Mono-TR';
+                ctx.fillText(`COORD: [${nomad.col}, ${nomad.row}]`, nomad.x + 10, nomad.y - 10);
+
+                requestAnimationFrame(draw);
+            }
+
+            draw();
+        };
+    </script>
+</body>
+
+</html>

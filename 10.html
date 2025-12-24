@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 10: Mating Helix Fix</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --red-alert: #ff3333;
+            --tech-white: #e0e0e0;
+            --bg: #050505;
+            --glass-panel: rgba(10, 10, 10, 0.85);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === ARKA PLAN === */
+        .grid-bg {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+            background-size: 60px 60px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* === BAŞLIK (ORTA ÜST) === */
+        .header-block {
+            position: absolute;
+            top: 25px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 20;
+        }
+
+        .header-sub {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--tech-white);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .header-main {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 32px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .header-main em {
+            font-style: normal;
+            color: var(--gold);
+            opacity: 1;
+        }
+
+        /* === MERKEZİ CANVAS (DNA) === */
+        .helix-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            /* Hafif glow efekti */
+            filter: drop-shadow(0 0 10px rgba(0, 0, 0, 0.5));
+        }
+
+        canvas#helix-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === BİLGİ KARTLARI (UYDU GİBİ) === */
+        .info-card {
+            position: absolute;
+            width: 200px;
+            /* Genişlik biraz azaltıldı */
+            background: var(--glass-panel);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 10px;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+            z-index: 10;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.5);
+        }
+
+        .card-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #fff;
+            margin-bottom: 6px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .desc-text {
+            font-size: 10px;
+            color: #ccc;
+            line-height: 1.35;
+        }
+
+        /* Konumlandırmalar (Çakışma Önleyici) */
+
+        /* 1. MALE (Sol Üst - Daha Sola ve Yukarı) */
+        .card-male {
+            top: 80px;
+            left: 30px;
+            border-left: 3px solid var(--gold);
+        }
+
+        /* 2. FEMALE (Sol Alt - Daha Sola ve Aşağı) */
+        .card-female {
+            bottom: 60px;
+            left: 30px;
+            border-left: 3px solid var(--gold);
+            /* İSTEK: SARI */
+        }
+
+        /* 3. OFFSPRING & FORMÜL (Sağ Orta - Daha Sağa) */
+        .card-offspring {
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            width: 240px;
+            border-right: 3px solid var(--red-alert);
+            /* İSTEK: KIRMIZI */
+            text-align: right;
+        }
+
+        .card-offspring .card-title {
+            flex-direction: row-reverse;
+        }
+
+        /* Formül Kutusu */
+        .math-box {
+            margin-top: 8px;
+            padding: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #eee;
+            display: inline-block;
+        }
+
+        .hl-gold {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .hl-red {
+            color: var(--red-alert);
+            font-weight: bold;
+        }
+
+        .hl-white {
+            color: var(--tech-white);
+            font-weight: bold;
+        }
+
+        /* FOOTER */
+        .footer-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 9px;
+            letter-spacing: 1px;
+            z-index: 20;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+        <div class="grid-bg"></div>
+
+        <!-- BAŞLIK -->
+        <div class="header-block">
+            <span class="header-sub">LOA OPERATÖRLERİ // 10</span>
+            <div class="header-main">ÇİFTLEŞME <em>(MATING)</em></div>
+        </div>
+
+        <!-- MERKEZİ DNA -->
+        <div class="helix-container">
+            <canvas id="helix-sim"></canvas>
+        </div>
+
+        <!-- KART 1: ERKEK (Sol Üst) -->
+        <div class="info-card card-male">
+            <div class="card-title">
+                ERKEK GENOMU
+                <span style="color:var(--gold)">MALE</span>
+            </div>
+            <div class="desc-text">
+                Erkek aslan, genetik materyalinin (çözüm vektörü) bir kısmını yavruya aktarır. (Altın Sarmal)
+            </div>
+        </div>
+
+        <!-- KART 2: DİŞİ (Sol Alt) -->
+        <div class="info-card card-female">
+            <div class="card-title">
+                DİŞİ GENOMU
+                <span style="color:var(--gold)">FEMALE</span> <!-- İSTEK: SARI -->
+            </div>
+            <div class="desc-text">
+                Dişi aslan, diğer genetik yarıyı sağlar. Crossover işlemi bu iki kaynak arasında gerçekleşir.
+            </div>
+        </div>
+
+        <!-- KART 3: YAVRU VE FORMÜL (Sağ Orta) -->
+        <div class="info-card card-offspring">
+            <div class="card-title">
+                <span style="color:var(--red-alert)">OFFSPRING</span> <!-- İSTEK: KIRMIZI -->
+                YENİ BİREY
+            </div>
+            <div class="desc-text">
+                İki ebeveynin genlerinin lineer kombinasyonu ile yeni çözüm adayı (Yavru) oluşur.
+            </div>
+            <div class="math-box">
+                <span class="hl-red">Yavru</span> = α·<span class="hl-gold">Erkek</span> + (1-α)·<span
+                    class="hl-gold">Dişi</span>
+            </div>
+            <div style="font-size:9px; color:#666; margin-top:4px;">*α: Gaussian Rastgele Değişken</div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-panel">
+            <div>>> DURUM: AKTİF</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+    </div>
+
+    <script>
+        // === RESPONSIVE SCALE ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+            // ==========================================
+            // HELIX (DNA) SİMÜLASYONU
+            // ==========================================
+            const canvas = document.getElementById('helix-sim');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+
+            canvas.width = parent.clientWidth * dpr;
+            canvas.height = parent.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            let time = 0;
+
+            function drawHelix() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.03;
+
+                const centerX = w / 2;
+                const centerY = h / 2;
+                const amplitude = 50; // Genişlik biraz azaltıldı (çakışma önlemi)
+                const frequency = 0.02;
+                const speed = 2;
+                const strandCount = 30;
+                const spacing = 15;
+
+                // Sarmalı döndürerek çizelim
+                ctx.save();
+                ctx.translate(centerX, centerY);
+                ctx.rotate(-Math.PI / 6);
+                ctx.translate(-centerX, -centerY);
+
+                for (let i = -15; i < strandCount + 15; i++) {
+                    const yBase = (i * spacing + (time * 20)) % (h + 200) - 100;
+
+                    // Erkek (Gold) Sarmal X konumu
+                    const x1 = centerX + Math.sin(yBase * frequency + time) * amplitude;
+                    // Dişi (Sarı - İstek Üzerine Dişi Genomu Rengi) Sarmal X konumu
+                    const x2 = centerX + Math.sin(yBase * frequency + time + Math.PI) * amplitude;
+
+                    // Derinlik efekti
+                    const depth = Math.cos(yBase * frequency + time);
+                    const scale = 1 + depth * 0.3;
+                    const alpha = 0.5 + depth * 0.4;
+
+                    // BAĞLANTI (YAVRU GENLERİ - KIRMIZI VURGULU)
+                    if (i % 2 === 0) {
+                        ctx.strokeStyle = `rgba(255, 51, 51, ${alpha * 0.3})`; // Kırmızımsı Bağlantı
+                        ctx.lineWidth = 1;
+                        ctx.beginPath(); ctx.moveTo(x1, yBase); ctx.lineTo(x2, yBase); ctx.stroke();
+
+                        // Ortada birleşen gen (Yavru)
+                        const xMid = (x1 + x2) / 2;
+                        ctx.fillStyle = `rgba(255, 51, 51, ${alpha})`; // Kırmızı Yavru
+                        ctx.beginPath(); ctx.arc(xMid, yBase, 3 * scale, 0, Math.PI * 2); ctx.fill();
+                    }
+
+                    // ERKEK SARMAL NOKTASI (GOLD)
+                    ctx.fillStyle = `rgba(255, 215, 0, ${alpha})`;
+                    ctx.shadowBlur = 10 * scale; ctx.shadowColor = '#FFD700';
+                    ctx.beginPath(); ctx.arc(x1, yBase, 5 * scale, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // DİŞİ SARMAL NOKTASI (GOLD - İSTEK: Dişi Genomu Sarı)
+                    // Normalde zıt renk olur ama istek üzerine sarı yapıldı
+                    ctx.fillStyle = `rgba(255, 215, 0, ${alpha})`;
+                    ctx.shadowBlur = 10 * scale; ctx.shadowColor = '#FFD700';
+                    ctx.beginPath(); ctx.arc(x2, yBase, 5 * scale, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+                }
+
+                ctx.restore();
+                requestAnimationFrame(drawHelix);
+            }
+            drawHelix();
+        };
+    </script>
+</body>
+
+</html>

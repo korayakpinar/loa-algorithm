@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 15: Experimental Results Animation Loop</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --red-alert: #ff3333;
+            --tech-blue: #00f3ff;
+            --tech-grey: #888;
+            --bg-dark: #050505;
+            --glass-panel: rgba(15, 15, 15, 0.90);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #151515 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+
+            display: grid;
+            grid-template-rows: 80px 1fr 50px;
+            grid-template-columns: 1fr;
+        }
+
+        /* === HEADER === */
+        .header-section {
+            grid-row: 1;
+            display: flex;
+            align-items: center;
+            padding-left: 40px;
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .header-content {
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === MAIN CONTENT (2 SÜTUN) === */
+        .content-area {
+            grid-row: 2;
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 30px;
+            padding: 20px 40px;
+            position: relative;
+        }
+
+        /* SOL: GRAFİK ALANI */
+        .chart-panel {
+            background: rgba(20, 20, 20, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .chart-label {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #aaa;
+        }
+
+        canvas#chart-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Lejant (Sağ Alt - 1000'in Üzeri) */
+        .legend-box {
+            position: absolute;
+            bottom: 55px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.8);
+            border: 1px solid #444;
+            padding: 8px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            z-index: 10;
+        }
+
+        .l-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #ccc;
+        }
+
+        .l-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* SAĞ: TABLO & SONUÇ */
+        .data-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Tablo */
+        .result-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: #ccc;
+        }
+
+        .result-table th {
+            text-align: left;
+            padding: 8px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+        }
+
+        .result-table td {
+            padding: 10px 8px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .row-loa {
+            background: rgba(255, 215, 0, 0.05);
+            color: #fff;
+            font-weight: bold;
+            border-left: 3px solid var(--gold);
+        }
+
+        .hl-val {
+            color: var(--gold);
+        }
+
+        /* Winner Card */
+        .winner-card {
+            background: linear-gradient(90deg, rgba(255, 215, 0, 0.1) 0%, rgba(0, 0, 0, 0) 100%);
+            border: 1px solid var(--gold);
+            border-left: 4px solid var(--gold);
+            padding: 15px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            flex: 1;
+        }
+
+        .win-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 14px;
+            color: var(--gold);
+            margin-bottom: 5px;
+        }
+
+        .win-desc {
+            font-size: 11px;
+            color: #ddd;
+            line-height: 1.4;
+        }
+
+        /* === FOOTER === */
+        .footer-section {
+            grid-row: 3;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 40px;
+            background: #000;
+            z-index: 20;
+        }
+
+        .footer-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- HEADER -->
+        <div class="header-section">
+            <div class="header-content">
+                <span class="sub-title">LOA TESTLERİ // 15</span>
+                <div class="main-title">DENEY <span>SONUÇLARI</span></div>
+            </div>
+        </div>
+
+        <!-- MAIN -->
+        <div class="content-area">
+
+            <!-- GRAFİK -->
+            <div class="chart-panel">
+                <div class="chart-label">CONVERGENCE CURVE (FITNESS vs ITERATIONS)</div>
+                <canvas id="chart-canvas"></canvas>
+
+                <div class="legend-box">
+                    <div class="l-item">
+                        <div class="l-dot" style="background:var(--gold)"></div> LOA (Proposed)
+                    </div>
+                    <!-- PSO Üste Taşındı -->
+                    <div class="l-item">
+                        <div class="l-dot" style="background:var(--tech-blue)"></div> PSO (Swarm)
+                    </div>
+                    <!-- GA Alta İndi -->
+                    <div class="l-item">
+                        <div class="l-dot" style="background:var(--red-alert)"></div> GA (Genetic)
+                    </div>
+                </div>
+            </div>
+
+            <!-- TABLO -->
+            <div class="data-panel">
+
+                <table class="result-table">
+                    <thead>
+                        <tr>
+                            <th>ALGORITHM</th>
+                            <th>MEAN ERROR</th>
+                            <th>STD. DEV</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="row-loa">
+                            <td>LOA</td>
+                            <td class="hl-val">1.24e-15</td>
+                            <td>3.52e-14</td>
+                        </tr>
+                        <tr>
+                            <td>PSO</td>
+                            <td>4.82e-08</td>
+                            <td>1.12e-06</td>
+                        </tr>
+                        <tr>
+                            <td>GA</td>
+                            <td>2.35e-04</td>
+                            <td>5.67e-03</td>
+                        </tr>
+                        <tr>
+                            <td>IWO</td>
+                            <td>1.92e-05</td>
+                            <td>4.21e-04</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="winner-card">
+                    <div class="win-title">ÜSTÜN PERFORMANS</div>
+                    <div class="win-desc">
+                        LOA, yerel optimum tuzaklarından kaçma (Nomad etkisi) ve hızlı yakınsama yeteneği sayesinde
+                        rakiplerinden daha düşük hata oranına sahiptir.
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-text">>> STATUS: ANALYSIS COMPLETE</div>
+            <div class="footer-text">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('chart-canvas');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+
+            canvas.width = parent.clientWidth * dpr;
+            canvas.height = parent.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+
+            // Grafik Parametreleri
+            const padX = 50;
+            const padY = 40;
+            const gw = w - padX * 2;
+            const gh = h - padY * 2;
+
+            // Veri Simülasyonu (Logaritmik düşüş)
+            const iterations = 100;
+            let currentIter = 0;
+
+            function getY(iter, type) {
+                // type: 0=LOA (Fast), 1=PSO (Medium), 2=GA (Slow)
+                let val = 0;
+                const x = iter / iterations; // 0..1
+
+                if (type === 0) val = Math.pow(0.01, x * 4); // Çok hızlı düşüş
+                else if (type === 1) val = Math.pow(0.05, x * 2.5); // Orta
+                else if (type === 2) val = Math.pow(0.1, x * 1.5) + 0.05; // Yavaş ve takılı kalıyor
+
+                // Y eksenine map et (0..1 -> gh..0)
+                return padY + val * gh;
+            }
+
+            function drawChart() {
+                // Temizle
+                ctx.clearRect(0, 0, w, h);
+
+                // --- EKSENLER ---
+                ctx.strokeStyle = '#444'; ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.moveTo(padX, padY); ctx.lineTo(padX, h - padY); // Y
+                ctx.lineTo(w - padX, h - padY); // X
+                ctx.stroke();
+
+                // Izgara
+                ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+                for (let i = 1; i <= 5; i++) {
+                    const y = padY + (gh / 5) * i;
+                    ctx.beginPath(); ctx.moveTo(padX, y); ctx.lineTo(w - padX, y); ctx.stroke();
+                }
+
+                // Etiketler
+                ctx.fillStyle = '#666'; ctx.font = '9px Share Tech Mono-TR'; ctx.textAlign = 'right';
+                ctx.fillText('10^0', padX - 5, padY + 5);
+                ctx.fillText('10^-15', padX - 5, h - padY);
+
+                ctx.textAlign = 'center';
+                ctx.fillText('0', padX, h - padY + 15);
+                ctx.fillText('1000', w - padX, h - padY + 15);
+                ctx.fillText('ITERATIONS', w / 2, h - padY + 30);
+
+                // --- ÇİZGİLER VE ANİMASYON DÖNGÜSÜ ---
+                // Animasyonu ilerlet
+                if (currentIter < iterations) {
+                    currentIter += 0.5;
+                }
+
+                // 1. GA (Kırmızı - Yavaş)
+                drawLine('#ff3333', 2);
+
+                // 2. PSO (Mavi - Orta)
+                drawLine('#00f3ff', 1);
+
+                // 3. LOA (Gold - Hızlı - En Üstte)
+                drawLine('#FFD700', 0, true);
+
+                // Kontrol: Devam mı yoksa bekleme mi?
+                if (currentIter < iterations) {
+                    requestAnimationFrame(drawChart);
+                } else {
+                    // Animasyon bitti, 5 saniye bekle ve yeniden başlat
+                    setTimeout(() => {
+                        currentIter = 0; // Başa sar
+                        drawChart(); // Yeniden çizmeye başla
+                    }, 5000);
+                }
+            }
+
+            function drawLine(color, type, glow = false) {
+                ctx.beginPath();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = glow ? 3 : 2;
+
+                if (glow) {
+                    ctx.shadowBlur = 10; ctx.shadowColor = color;
+                } else {
+                    ctx.shadowBlur = 0;
+                }
+
+                for (let i = 0; i <= currentIter; i++) {
+                    const x = padX + (i / iterations) * gw;
+                    const y = getY(i, type);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0; // Reset
+
+                // Son nokta (Head)
+                if (currentIter > 0) {
+                    const lastX = padX + (currentIter / iterations) * gw;
+                    const lastY = getY(currentIter, type);
+                    ctx.fillStyle = color;
+                    ctx.beginPath(); ctx.arc(lastX, lastY, 3, 0, Math.PI * 2); ctx.fill();
+                }
+            }
+
+            drawChart();
+        };
+    </script>
+</body>
+
+</html>

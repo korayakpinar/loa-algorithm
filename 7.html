@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 7: Safe Place Redesign V2</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.3);
+            --red-alert: #ff3333;
+            --red-dim: rgba(255, 51, 51, 0.2);
+            --bg: #050505;
+            --glass-panel: rgba(15, 15, 15, 0.85);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 30% 50%, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === ARKA PLAN: SİMÜLASYON KATMANI === */
+        .simulation-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            filter: blur(0px);
+        }
+
+        canvas#bg-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === GRID & DEKORASYON === */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* === BAŞLIK (SOL ÜST) === */
+        .header-block {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            z-index: 20;
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        .header-sub {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .header-main {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .header-main em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        /* === SAĞ PANEL: HOLOGRAFİK KARTLAR === */
+        .holo-stack {
+            position: absolute;
+            top: 100px;
+            right: 40px;
+            bottom: 60px;
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 10;
+            justify-content: center;
+        }
+
+        .holo-card {
+            background: linear-gradient(90deg, rgba(20, 20, 20, 0.9) 0%, rgba(20, 20, 20, 0.6) 100%);
+            border: 1px solid var(--border);
+            border-right: 3px solid var(--gold);
+            border-radius: 4px;
+            padding: 15px;
+            position: relative;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: -10px 10px 30px rgba(0, 0, 0, 0.5);
+            /* Transform 3D kaldırıldı - Pixelation Fix */
+            transform: translateX(0);
+            transition: 0.3s;
+        }
+
+        .holo-card:hover {
+            transform: translateX(-5px);
+            border-color: var(--gold);
+            background: rgba(25, 25, 25, 0.95);
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .card-icon {
+            font-size: 10px;
+            color: #666;
+            font-family: 'Rajdhani-TR', sans-serif;
+        }
+
+        /* İçerik Stilleri */
+        .desc-text {
+            font-size: 11px;
+            color: #ccc;
+            line-height: 1.4;
+            font-family: 'Rajdhani-TR';
+        }
+
+        .math-box {
+            background: rgba(255, 51, 51, 0.05);
+            border: 1px dashed rgba(255, 51, 51, 0.2);
+            padding: 8px;
+            margin-top: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .math-eq {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #eee;
+            display: block;
+        }
+
+        .hl-red {
+            color: var(--red-alert);
+            font-weight: bold;
+        }
+
+        .hl-gold {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Hareketli Turnuva Görseli */
+        .tour-viz {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            min-height: 40px;
+        }
+
+        .candidates-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .t-dot {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #222;
+            border: 1px solid #555;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 9px;
+            color: #aaa;
+            font-family: 'Rajdhani-TR', sans-serif;
+            transition: 0.2s;
+        }
+
+        .t-arrow {
+            font-size: 12px;
+            color: #666;
+            padding: 0 5px;
+        }
+
+        .t-win {
+            width: auto;
+            padding: 0 10px;
+            height: 24px;
+            border-radius: 4px;
+            border: 1px solid var(--red-alert);
+            color: var(--red-alert);
+            background: rgba(255, 51, 51, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 51, 51, 0.2);
+        }
+
+        /* Aktif Aday Efekti */
+        .active-cand {
+            border-color: #fff;
+            background: #444;
+            color: #fff;
+            transform: scale(1.1);
+        }
+
+        /* === FOOTER === */
+        .footer-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 9px;
+            letter-spacing: 1px;
+            z-index: 20;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- ARKA PLAN SİMÜLASYONU -->
+        <div class="simulation-layer">
+            <canvas id="bg-sim"></canvas>
+        </div>
+        <div class="grid-overlay"></div>
+
+        <!-- BAŞLIK -->
+        <div class="header-block">
+            <span class="header-sub">LOA OPERATÖRLERİ // 07</span>
+            <div class="header-main">GÜVENLİ <em>ALAN</em></div>
+        </div>
+
+        <!-- HOLOGRAFİK KARTLAR (SAĞ) -->
+        <div class="holo-stack">
+
+            <!-- KART 1: STRATEJİ -->
+            <div class="holo-card">
+                <div class="card-head">
+                    <span class="card-title">BÖLGE HAREKETİ</span>
+                    <span class="card-icon">TERRITORY_MOVE</span>
+                </div>
+                <div class="desc-text">
+                    Dişi aslanlar, avlanmadıkları zamanlarda sürü bölgesindeki (Territory) en iyi konumlara (Safe Place)
+                    doğru hareket ederler.
+                </div>
+            </div>
+
+            <!-- KART 2: TURNUVA (HAREKETLİ) -->
+            <div class="holo-card" style="border-right-color: var(--red-alert);">
+                <div class="card-head">
+                    <span class="card-title" style="color:var(--red-alert);">TURNUVA SEÇİMİ</span>
+                    <span class="card-icon">LIVE_LOGIC</span>
+                </div>
+                <div class="desc-text">
+                    Sürü hafızasındaki konumlardan rastgele seçim yapılır ve en iyisi kazanır.
+                </div>
+                <!-- Animasyonlu Alan -->
+                <div class="tour-viz" id="tour-anim-box">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- KART 3: FORMÜL -->
+            <div class="holo-card">
+                <div class="card-head">
+                    <span class="card-title">HAREKET VEKTÖRÜ</span>
+                    <span class="card-icon">EQ. 6</span>
+                </div>
+                <div class="math-box">
+                    <span class="math-eq">
+                        New = <span class="hl-gold">Old</span> + 2D × <span class="hl-red">R1</span> + Dev(<span
+                            class="hl-red">R2</span>)
+                    </span>
+                </div>
+                <div class="desc-text" style="margin-top:8px; font-size:10px; color:#888;">
+                    Hedefe yönelim (R1) ve çeşitlilik için sapma (R2) vektörleri.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-panel">
+            <div>>> DURUM: AKTİF</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        // === RESPONSIVE SCALE ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+            // ==========================================
+            // 1. ARKA PLAN SİMÜLASYONU
+            // ==========================================
+            const canvas = document.getElementById('bg-sim');
+            const ctx = canvas.getContext('2d');
+            const container = document.querySelector('.slide-container');
+
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            let time = 0;
+
+            // Bölge Noktaları (Sol taraf güvenli alan)
+            const spots = [];
+            const safeWidth = w - 400;
+            const safeHeight = h - 150;
+            const startY = 120;
+
+            for (let i = 0; i < 12; i++) {
+                spots.push({
+                    x: Math.random() * (safeWidth - 50) + 50,
+                    y: Math.random() * (safeHeight - 50) + startY,
+                    r: Math.random() * 30 + 10
+                });
+            }
+
+            // Aslan ve Hedef
+            const lion = { x: 100, y: h - 100 };
+            let targetIdx = 0;
+
+            function drawSim() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.01;
+
+                // Territory Sınırı
+                ctx.strokeStyle = 'rgba(255,215,0,0.03)';
+                ctx.beginPath();
+                ctx.rect(40, startY - 20, safeWidth + 20, safeHeight + 40);
+                ctx.stroke();
+
+                // Noktalar
+                spots.forEach((s, i) => {
+                    const isTarget = (i === targetIdx);
+                    // Hedef KIRMIZI
+                    ctx.fillStyle = isTarget ? 'rgba(255, 51, 51, 0.8)' : 'rgba(100, 100, 100, 0.5)';
+
+                    const pulse = isTarget ? Math.sin(time * 3) * 2 : 0;
+                    ctx.beginPath(); ctx.arc(s.x, s.y, (isTarget ? 4 : 2) + pulse, 0, Math.PI * 2); ctx.fill();
+
+                    // Etiket
+                    if (isTarget) {
+                        ctx.strokeStyle = 'rgba(255, 51, 51, 0.3)';
+                        ctx.beginPath(); ctx.arc(s.x, s.y, 10 + pulse, 0, Math.PI * 2); ctx.stroke();
+                        ctx.font = '10px Share Tech Mono-TR'; ctx.fillStyle = '#ff3333';
+                        ctx.fillText('SAFE PLACE', s.x + 15, s.y);
+                    }
+                });
+
+                // Aslan Hareketi
+                const target = spots[targetIdx];
+                const dx = target.x - lion.x;
+                const dy = target.y - lion.y;
+                const dist = Math.hypot(dx, dy);
+
+                if (dist > 5) {
+                    lion.x += dx * 0.02;
+                    lion.y += dy * 0.02;
+                } else {
+                    if (Math.random() > 0.98) targetIdx = Math.floor(Math.random() * spots.length);
+                }
+
+                // İz
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.15)';
+                ctx.setLineDash([4, 4]);
+                ctx.beginPath(); ctx.moveTo(lion.x, lion.y); ctx.lineTo(target.x, target.y); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Aslan (DIŞI ASLAN)
+                ctx.shadowBlur = 15; ctx.shadowColor = '#FFD700';
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath(); ctx.arc(lion.x, lion.y, 5, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#FFD700'; ctx.font = '10px Orbitron-TR';
+                // ETİKET GÜNCELLENDİ
+                ctx.fillText('DIŞI ASLAN', lion.x - 10, lion.y + 20);
+
+                requestAnimationFrame(drawSim);
+            }
+            drawSim();
+
+
+            // ==========================================
+            // 2. CANLI TURNUVA ANİMASYONU (DOM)
+            // ==========================================
+            const tBox = document.getElementById('tour-anim-box');
+            let tStep = 0;
+            const candidates = [1, 2, 3];
+            let winner = 2; // Başlangıçta 2 kazansın
+
+            function updateTournament() {
+                tStep = (tStep + 1) % 10; // 10 adımlık döngü
+
+                // HTML oluştur
+                let dotsHtml = '';
+
+                // Adım 0-5: Adaylar yanıp sönüyor (Seçim süreci)
+                if (tStep < 6) {
+                    // Rastgele aktif aday
+                    const activeIdx = Math.floor(Math.random() * 3);
+                    dotsHtml = candidates.map((c, i) =>
+                        `<div class="t-dot ${i === activeIdx ? 'active-cand' : ''}">${c}</div>`
+                    ).join('');
+
+                    tBox.innerHTML = `
+                        <div class="candidates-group">${dotsHtml}</div>
+                        <div class="t-arrow">...</div>
+                        <div class="t-win" style="opacity:0.3">???</div>
+                    `;
+                }
+                // Adım 6-9: Kazanan belli (Winner)
+                else {
+                    // Her döngüde farklı kazanan
+                    if (tStep === 6) winner = Math.floor(Math.random() * 3) + 1;
+
+                    dotsHtml = candidates.map(c =>
+                        `<div class="t-dot" style="opacity:${c === winner ? 1 : 0.3}">${c}</div>`
+                    ).join('');
+
+                    tBox.innerHTML = `
+                        <div class="candidates-group">${dotsHtml}</div>
+                        <div class="t-arrow">➔</div>
+                        <div class="t-win">WIN:${winner}</div>
+                    `;
+                }
+            }
+
+            setInterval(updateTournament, 200); // 200ms hızında güncelle
+        };
+    </script>
+</body>
+
+</html>

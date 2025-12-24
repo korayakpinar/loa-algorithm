@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 12: Migration Loop Color Fix</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --red-alert: #ff3333;
+            --red-glow: rgba(255, 51, 51, 0.4);
+            --tech-blue: #00f3ff;
+            --tech-white: #ffffff;
+            --bg-dark: #050505;
+            --glass-panel: rgba(10, 10, 10, 0.85);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #151515 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === CANVAS KATMANLARI === */
+        .canvas-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        canvas#equil-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === HEADER === */
+        .header-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === HOLOGRAFİK HUD PANELLERİ === */
+        .hud-panel {
+            position: absolute;
+            background: var(--glass-panel);
+            border: 1px solid var(--border);
+            padding: 10px;
+            width: 180px;
+            backdrop-filter: blur(8px);
+            border-radius: 4px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .hud-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 3px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .hud-stat {
+            display: flex;
+            justify-content: space-between;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #ccc;
+        }
+
+        .hud-val {
+            font-weight: bold;
+        }
+
+        /* Konumlar */
+        .p-left {
+            top: 100px;
+            left: 30px;
+            border-left: 3px solid var(--gold);
+        }
+
+        .p-right {
+            top: 100px;
+            right: 30px;
+            border-right: 3px solid var(--red-alert);
+            text-align: right;
+        }
+
+        .p-right .hud-title {
+            flex-direction: row-reverse;
+        }
+
+        .p-right .hud-stat {
+            flex-direction: row-reverse;
+        }
+
+        /* --- FORMÜL KUTUSU --- */
+        .math-card {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(10, 10, 10, 0.8);
+            border: 1px solid var(--border);
+            border-top: 3px solid var(--gold);
+            padding: 10px 20px;
+            border-radius: 4px;
+            text-align: center;
+            z-index: 10;
+            box-shadow: 0 0 15px rgba(0, 0, 0, 0.5);
+        }
+
+        .math-eq {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .hl-gold {
+            color: var(--gold);
+        }
+
+        .hl-blue {
+            color: var(--tech-blue);
+        }
+
+        /* Alt Orta: Sistem Durumu */
+        .system-status {
+            position: absolute;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #888;
+            z-index: 10;
+        }
+
+        /* === FOOTER === */
+        .footer-section {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            z-index: 20;
+        }
+
+        .footer-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- SİMÜLASYON KATMANI -->
+        <div class="canvas-layer">
+            <canvas id="equil-sim"></canvas>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header-section">
+            <div class="header-content">
+                <span class="sub-title">LOA OPERATÖRLERİ // 12</span>
+                <div class="main-title">MİGRASYON & <span>DENGE</span></div>
+            </div>
+        </div>
+
+        <!-- HUD: PRIDE A (Kaynak) -->
+        <div class="hud-panel p-left" id="hud-a">
+            <div class="hud-title">
+                <span style="color:var(--gold)">PRIDE A (SOURCE)</span>
+                <span>[A]</span>
+            </div>
+            <div class="hud-stat">
+                <span>POPULATION</span>
+                <span class="hud-val" id="pop-a">Loading...</span>
+            </div>
+            <div class="hud-stat">
+                <span>STATUS</span>
+                <span class="hud-val" id="stat-a" style="color:var(--gold)">OVERFLOW</span>
+            </div>
+        </div>
+
+        <!-- HUD: PRIDE B (Hedef) -->
+        <div class="hud-panel p-right" id="hud-b">
+            <div class="hud-title">
+                <span style="color:var(--red-alert)">PRIDE B (TARGET)</span>
+                <span>[B]</span>
+            </div>
+            <div class="hud-stat">
+                <span>POPULATION</span>
+                <span class="hud-val" id="pop-b">Loading...</span>
+            </div>
+            <div class="hud-stat">
+                <span>STATUS</span>
+                <span class="hud-val" id="stat-b" style="color:var(--red-alert)">RECRUITING</span>
+            </div>
+        </div>
+
+        <!-- MATEMATİKSEL MODEL -->
+        <div class="math-card">
+            <div class="math-eq">
+                N<sub style="font-size:9px; color:#888;">mig</sub> = Pop<sub style="font-size:9px; color:#888;">A</sub>
+                × <span class="hl-gold">%Im</span>
+                &nbsp;&nbsp;|&nbsp;&nbsp;
+                if Pop > MaxPop
+            </div>
+            <div style="font-size:9px; color:#aaa; margin-top:4px;">
+                Denge sağlanana kadar fazla nüfus (%Im oranıyla) göç ettirilir.
+            </div>
+        </div>
+
+        <!-- SYSTEM STATUS -->
+        <div class="system-status">
+            <span id="sys-msg">SYSTEM STABILIZING...</span>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-text">>> DURUM: AKTİF</div>
+            <div class="footer-text">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        // === RESPONSIVE SCALE ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('equil-sim');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+
+            canvas.width = parent.clientWidth * dpr;
+            canvas.height = parent.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            let time = 0;
+
+            // --- AYARLAR ---
+            const centerY = h / 2 + 10;
+            // Popülasyon Limitleri
+            const MAX_POP = 20;
+            const SURPLUS = 30; // Taşma durumu için hedef sayı
+
+            const prideA = { x: 200, y: centerY, r: 80, color: '#FFD700', pop: SURPLUS, maxPop: MAX_POP }; // Gold
+            const prideB = { x: w - 200, y: centerY, r: 80, color: '#ff3333', pop: 10, maxPop: MAX_POP }; // Red
+            const core = { x: w / 2, y: centerY }; // Denge Çekirdeği
+
+            // Aslanlar (Particles)
+            const lionsA = [];
+            const lionsB = [];
+            const migrants = [];
+
+            // Döngü Kontrolü
+            let cycleState = 'migrating'; // migrating, stable, destabilizing
+            let stableTimer = 0;
+
+            // Aslan Oluşturucu
+            function createLion(targetArray, center, color) {
+                targetArray.push({
+                    angle: Math.random() * Math.PI * 2,
+                    dist: Math.random() * (center.r - 20),
+                    speed: (Math.random() - 0.5) * 0.02,
+                    color: color
+                });
+            }
+
+            // Başlangıç Popülasyonu
+            for (let i = 0; i < prideA.pop; i++) createLion(lionsA, prideA, prideA.color);
+            for (let i = 0; i < prideB.pop; i++) createLion(lionsB, prideB, prideB.color);
+
+            // DOM Elemanları
+            const elPopA = document.getElementById('pop-a');
+            const elPopB = document.getElementById('pop-b');
+            const elStatA = document.getElementById('stat-a');
+            const elStatB = document.getElementById('stat-b');
+            const elSysMsg = document.getElementById('sys-msg');
+
+            function drawSim() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.01;
+
+                // --- 1. ARKA PLAN GRID (Perspektif) ---
+                ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+                ctx.lineWidth = 1;
+                const gridSize = 40;
+                for (let y = 0; y < h; y += gridSize) {
+                    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+                }
+                const moveX = (time * 20) % gridSize;
+                for (let x = moveX; x < w; x += gridSize) {
+                    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+                }
+
+                // --- 2. BAĞLANTI HATLARI (KABLOLAR) ---
+                ctx.beginPath();
+                ctx.moveTo(prideA.x, prideA.y);
+                ctx.lineTo(prideB.x, prideB.y);
+
+                // Neon Glow Line (Renk duruma göre değişsin)
+                const coreColor = cycleState === 'stable' ? '#0f0' : (cycleState === 'destabilizing' ? '#ff3333' : '#00f3ff');
+
+                ctx.shadowBlur = 20; ctx.shadowColor = coreColor;
+                ctx.strokeStyle = cycleState === 'stable' ? 'rgba(0, 255, 0, 0.2)' : 'rgba(0, 243, 255, 0.2)';
+                ctx.lineWidth = 6;
+                ctx.stroke();
+
+                ctx.shadowBlur = 0;
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([5, 5]);
+                ctx.lineDashOffset = -time * 50;
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // --- 3. PRIDE A (KAYNAK) ---
+                drawPride(prideA, lionsA, true);
+
+                // --- 4. PRIDE B (HEDEF) ---
+                drawPride(prideB, lionsB, false);
+
+                // --- 5. DENGE ÇEKİRDEĞİ (ORTA) ---
+                drawEquilibriumCore(coreColor);
+
+                // --- 6. DÖNGÜ MANTIĞI (STATE MACHINE) ---
+
+                if (cycleState === 'migrating') {
+                    elSysMsg.innerText = ">>> BALANCING POPULATION >>>";
+                    elSysMsg.style.color = '#00f3ff';
+                    elStatA.innerText = "OVERFLOW"; elStatA.style.color = "#FFD700";
+                    elStatB.innerText = "RECRUITING";
+
+                    // Eğer A > Max Kapasite ise göç devam etsin
+                    if (lionsA.length > prideA.maxPop && Math.random() > 0.92) {
+                        lionsA.pop();
+                        migrants.push({
+                            x: prideA.x + 60,
+                            y: prideA.y + (Math.random() - 0.5) * 20,
+                            t: 0
+                        });
+                    }
+
+                    // Göç bitti mi?
+                    if (lionsA.length <= prideA.maxPop && migrants.length === 0) {
+                        cycleState = 'stable';
+                        stableTimer = 0;
+                    }
+                }
+                else if (cycleState === 'stable') {
+                    elSysMsg.innerText = "SYSTEM STABLE - EQUILIBRIUM";
+                    elSysMsg.style.color = '#0f0';
+                    elStatA.innerText = "OPTIMAL"; elStatA.style.color = "#0f0";
+                    elStatB.innerText = "OPTIMAL"; elStatB.style.color = "#0f0";
+
+                    stableTimer++;
+                    if (stableTimer > 200) {
+                        cycleState = 'destabilizing';
+                    }
+                }
+                else if (cycleState === 'destabilizing') {
+                    elSysMsg.innerText = "!!! POPULATION SURGE DETECTED !!!";
+                    elSysMsg.style.color = '#ff3333';
+                    elStatA.innerText = "SURGE"; elStatA.style.color = "#ff3333";
+
+                    // Sürü A'ya hızlıca aslan ekle (Sistem bozuluyor)
+                    if (lionsA.length < SURPLUS) {
+                        if (Math.random() > 0.8) {
+                            createLion(lionsA, prideA, prideA.color);
+                        }
+                    } else {
+                        // Sürü B'den de biraz azaltalım ki yer açılsın
+                        while (lionsB.length > 10) lionsB.pop();
+
+                        cycleState = 'migrating'; // Tekrar göç başlat
+                    }
+                }
+
+                // Göçmenleri Çiz ve Yönet
+                for (let i = migrants.length - 1; i >= 0; i--) {
+                    const m = migrants[i];
+                    m.t += 0.015; // Göç Hızı
+
+                    const distX = prideB.x - prideA.x;
+                    const curX = prideA.x + distX * m.t;
+                    const curY = prideA.y + Math.sin(m.t * Math.PI * 4 + time * 5) * 20;
+
+                    // === RENK GEÇİŞİ MANTIĞI ===
+                    // Yolun yarısına kadar (t < 0.5) Sarı, sonrasında Kırmızı
+                    const pColor = m.t < 0.5 ? '#FFD700' : '#ff3333';
+
+                    ctx.shadowBlur = 15; ctx.shadowColor = pColor;
+                    ctx.fillStyle = pColor;
+                    ctx.beginPath(); ctx.arc(curX, curY, 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    if (m.t >= 1) {
+                        migrants.splice(i, 1);
+                        createLion(lionsB, prideB, prideB.color); // B'ye ekle
+                    }
+                }
+
+                // --- HUD GÜNCELLEME ---
+                elPopA.innerText = `${lionsA.length} / ${prideA.maxPop}`;
+                elPopB.innerText = `${lionsB.length} / ${prideB.maxPop}`;
+
+                requestAnimationFrame(drawSim);
+            }
+
+            function drawPride(pride, lions, isSource) {
+                // Taban Halkası
+                ctx.beginPath();
+                ctx.arc(pride.x, pride.y, pride.r, 0, Math.PI * 2);
+                ctx.strokeStyle = pride.color;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([20, 10]);
+
+                ctx.save();
+                ctx.translate(pride.x, pride.y);
+                ctx.rotate(isSource ? time * 0.2 : -time * 0.2);
+                ctx.stroke();
+                ctx.restore();
+                ctx.setLineDash([]);
+
+                // Doluluk Göstergesi (Bar)
+                const barH = 100;
+                const fillH = Math.min(barH, (lions.length / SURPLUS) * barH);
+                const barX = isSource ? pride.x - 120 : pride.x + 110;
+
+                // Çerçeve
+                ctx.strokeStyle = 'rgba(255,255,255,0.3)'; ctx.lineWidth = 1;
+                ctx.strokeRect(barX, pride.y - barH / 2, 6, barH);
+
+                // Dolgu (Taşarsa yanıp sön)
+                ctx.fillStyle = lions.length > pride.maxPop && Math.floor(time * 10) % 2 === 0 ? '#fff' : pride.color;
+                ctx.shadowBlur = 10; ctx.shadowColor = pride.color;
+                ctx.fillRect(barX + 1, pride.y + barH / 2 - fillH, 4, fillH);
+                ctx.shadowBlur = 0;
+
+                // Max çizgisi
+                const maxH = (pride.maxPop / SURPLUS) * barH;
+                ctx.fillStyle = '#fff';
+                ctx.fillRect(barX - 2, pride.y + barH / 2 - maxH, 10, 1);
+
+                // Aslanlar
+                lions.forEach(l => {
+                    l.angle += l.speed;
+                    const lx = pride.x + Math.cos(l.angle) * l.dist;
+                    const ly = pride.y + Math.sin(l.angle) * l.dist;
+
+                    ctx.fillStyle = pride.color;
+                    ctx.beginPath(); ctx.arc(lx, ly, 3, 0, Math.PI * 2); ctx.fill();
+                });
+            }
+
+            function drawEquilibriumCore(color) {
+                ctx.save();
+                ctx.translate(core.x, core.y);
+                ctx.rotate(time);
+                ctx.strokeStyle = color; // Duruma göre renk
+                ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.arc(0, 0, 40, 0, Math.PI * 1.5); ctx.stroke();
+                ctx.restore();
+
+                const pulse = 25 + Math.sin(time * 5) * 5;
+                ctx.shadowBlur = 20; ctx.shadowColor = color;
+                ctx.fillStyle = color === '#0f0' ? 'rgba(0, 255, 0, 0.2)' : 'rgba(255, 51, 51, 0.2)';
+                if (color === '#00f3ff') ctx.fillStyle = 'rgba(0, 243, 255, 0.2)';
+
+                ctx.beginPath(); ctx.arc(core.x, core.y, pulse, 0, Math.PI * 2); ctx.fill();
+                ctx.strokeStyle = color;
+                ctx.lineWidth = 2;
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = '#fff';
+                ctx.font = '10px Arial'; ctx.textAlign = 'center';
+                ctx.fillText('EQ', core.x, core.y + 4);
+            }
+
+            drawSim();
+        };
+    </script>
+</body>
+
+</html>

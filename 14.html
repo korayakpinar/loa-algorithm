@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 14: Experimental Setup Animation Fix</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --gold-dim: rgba(255, 215, 0, 0.1);
+            --red-alert: #ff3333;
+            --tech-blue: #00f3ff;
+            --bg-dark: #050505;
+            --glass-panel: rgba(12, 12, 12, 0.95);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 0%, #151515 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === CANVAS KATMANI === */
+        .canvas-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        canvas#lab-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === VIGNETTE EFEKTİ === */
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, #000 100%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        /* === HEADER === */
+        .header-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            padding-left: 40px;
+            z-index: 20;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .header-content {
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === SOL PANEL: PARAMETRELER === */
+        .panel-left {
+            /* KONUM: 160px */
+            position: absolute;
+            top: 160px;
+            left: 40px;
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 10;
+        }
+
+        .param-row {
+            background: var(--glass-panel);
+            border: 1px solid var(--border);
+            border-left: 2px solid var(--gold);
+            padding: 8px 12px;
+            border-radius: 2px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .p-label {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #aaa;
+            letter-spacing: 1px;
+        }
+
+        .p-value {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: #fff;
+            font-weight: bold;
+        }
+
+        .p-sub {
+            font-size: 9px;
+            color: #555;
+            margin-left: 5px;
+        }
+
+        /* === SAĞ PANEL: DETAYLAR === */
+        .panel-right {
+            /* KONUM: 100px */
+            position: absolute;
+            top: 100px;
+            right: 40px;
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 10;
+        }
+
+        .info-block {
+            background: var(--glass-panel);
+            border: 1px solid var(--border);
+            padding: 12px;
+            border-radius: 2px;
+        }
+
+        .block-head {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: var(--red-alert);
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+            margin-bottom: 6px;
+            text-align: right;
+        }
+
+        .block-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            text-align: right;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #bbb;
+        }
+
+        .block-list li {
+            margin-bottom: 3px;
+        }
+
+        .block-list span {
+            color: #fff;
+            font-weight: bold;
+        }
+
+        /* === ALT BİLGİ === */
+        .center-status {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+            z-index: 10;
+        }
+
+        .status-main {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: var(--gold);
+            letter-spacing: 2px;
+        }
+
+        .status-sub {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #666;
+            margin-top: 3px;
+        }
+
+        /* === FOOTER === */
+        .footer-section {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            z-index: 20;
+        }
+
+        .footer-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- SİMÜLASYON -->
+        <div class="canvas-layer">
+            <canvas id="lab-sim"></canvas>
+        </div>
+        <div class="vignette"></div>
+
+        <!-- HEADER -->
+        <div class="header-section">
+            <div class="header-content">
+                <span class="sub-title">LOA TESTLERİ // 14</span>
+                <div class="main-title">DENEY <span>KURULUMU</span></div>
+            </div>
+        </div>
+
+        <!-- SOL PANEL -->
+        <div class="panel-left">
+            <div class="param-row">
+                <span class="p-label">POPULATION (N)</span>
+                <span class="p-value" style="color:var(--gold)">50</span>
+            </div>
+            <div class="param-row">
+                <span class="p-label">ITERATIONS</span>
+                <span class="p-value">1,000</span>
+            </div>
+            <div class="param-row">
+                <span class="p-label">SEX RATIO</span>
+                <span class="p-value">20% <span class="p-sub">(NOMAD)</span></span>
+            </div>
+            <div class="param-row">
+                <span class="p-label">ROAMING RATE</span>
+                <span class="p-value">20%</span>
+            </div>
+            <div class="param-row">
+                <span class="p-label">MIGRATION RATE</span>
+                <span class="p-value">40%</span>
+            </div>
+        </div>
+
+        <!-- SAĞ PANEL -->
+        <div class="panel-right">
+            <!-- Benchmarks -->
+            <div class="info-block" style="border-right: 3px solid var(--red-alert);">
+                <div class="block-head">BENCHMARK FUNCTIONS</div>
+                <ul class="block-list">
+                    <li>Unimodal <span>(F1-F7)</span></li>
+                    <li>Multimodal <span>(F8-F13)</span></li>
+                    <li>Fixed-Dim <span>(F14-F23)</span></li>
+                </ul>
+            </div>
+
+            <!-- Algorithms -->
+            <div class="info-block" style="border-right: 3px solid var(--red-alert);">
+                <div class="block-head">COMPARISON</div>
+                <ul class="block-list">
+                    <li>Genetic Algo <span>(GA)</span></li>
+                    <li>Particle Swarm <span>(PSO)</span></li>
+                    <li>Lion Opt. <span>(LOA)</span></li>
+                </ul>
+            </div>
+
+            <!-- Environment -->
+            <div class="info-block" style="border-right: 3px solid var(--red-alert);">
+                <div class="block-head" style="color:var(--red-alert)">ENVIRONMENT</div>
+                <ul class="block-list">
+                    <li>MATLAB <span>R2012a</span></li>
+                    <li>Core i7 <span>/ 8GB RAM</span></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- ORTA STATÜ -->
+        <div class="center-status">
+            <div class="status-main">SEARCH SPACE VISUALIZATION</div>
+            <div class="status-sub">3D LANDSCAPE SIMULATION</div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-text">>> DURUM: AKTİF</div>
+            <div class="footer-text">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('lab-sim');
+            const ctx = canvas.getContext('2d');
+
+            canvas.width = canvas.parentElement.clientWidth * dpr;
+            canvas.height = canvas.parentElement.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = canvas.parentElement.clientWidth;
+            const h = canvas.parentElement.clientHeight;
+            let time = 0;
+
+            const cx = w / 2;
+            const cy = h / 2 + 100;
+
+            function drawSim() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.005; // Yavaş akış
+
+                // === 1. ZEMİN IZGARASI (PERSPEKTİF) ===
+                ctx.save();
+                ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+                ctx.lineWidth = 1;
+
+                const vanishY = h * 0.3; // Ufuk çizgisi
+                const gridCount = 20;
+
+                // Dikey Çizgiler
+                for (let i = -gridCount; i <= gridCount; i++) {
+                    const xStart = w / 2 + i * 80;
+                    const xEnd = w / 2 + i * 10;
+
+                    ctx.beginPath();
+                    ctx.moveTo(xEnd, vanishY);
+                    ctx.lineTo(xStart, h);
+                    ctx.stroke();
+                }
+
+                // Yatay Çizgiler (Hareketli)
+                let step = 5;
+                const speed = (time * 50) % 20;
+                let currentY = vanishY + speed;
+
+                while (currentY < h) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, currentY);
+                    ctx.lineTo(w, currentY);
+
+                    const alpha = (currentY - vanishY) / (h - vanishY) * 0.1;
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${alpha})`;
+                    ctx.stroke();
+
+                    step *= 1.15;
+                    currentY += step;
+                }
+                ctx.restore();
+
+
+                // === 2. MERKEZİ 3D NESNE (ANİMASYON GERİ GELDİ) ===
+                ctx.save();
+                ctx.translate(w / 2, h / 2 + 20); // Ekran ortası
+
+                const size = 200;
+                const res = 15;
+
+                const points = [];
+                for (let z = 0; z <= res; z++) {
+                    for (let x = 0; x <= res; x++) {
+                        const nx = (x / res) - 0.5;
+                        const nz = (z / res) - 0.5;
+
+                        // Dalgalanma Efekti
+                        const dist = Math.sqrt(nx * nx + nz * nz);
+                        const yVal = Math.sin(dist * 10 - time * 2) * 20;
+
+                        // İzometrik Projeksiyon
+                        const isoX = (nx - nz) * size;
+                        const isoY = (nx + nz) * size * 0.5 - yVal;
+
+                        points.push({ x: isoX, y: isoY });
+                    }
+                }
+
+                // Çizim
+                ctx.lineWidth = 1.5;
+                // Renk Geçişi
+                const grad = ctx.createLinearGradient(0, -100, 0, 100);
+                grad.addColorStop(0, '#00f3ff');
+                grad.addColorStop(1, '#ff3333');
+                ctx.strokeStyle = grad;
+
+                // Yatay Bağlantılar
+                for (let z = 0; z <= res; z++) {
+                    ctx.beginPath();
+                    for (let x = 0; x <= res; x++) {
+                        const p = points[z * (res + 1) + x];
+                        if (x === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.stroke();
+                }
+                // Dikey Bağlantılar
+                for (let x = 0; x <= res; x++) {
+                    ctx.beginPath();
+                    for (let z = 0; z <= res; z++) {
+                        const p = points[z * (res + 1) + x];
+                        if (z === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    }
+                    ctx.stroke();
+                }
+
+                // Optimum Noktası (Görsel Süs)
+                ctx.shadowBlur = 20; ctx.shadowColor = '#FFD700';
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath(); ctx.arc(0, -30 + Math.sin(time * 2) * 5, 4, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.restore();
+
+                requestAnimationFrame(drawSim);
+            }
+            drawSim();
+        };
+    </script>
+</body>
+
+</html>

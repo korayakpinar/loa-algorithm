@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 18: Final Wow</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --gold-light: #fffacd;
+            --red-alert: #ff3333;
+            --bg-dark: #000000;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            font-family: 'Rajdhani-TR', sans-serif;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #0f0f0f 0%, #000000 100%);
+            border: 1px solid #222;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* === CANVAS KATMANLARI === */
+        canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        #bg-stars {
+            z-index: 0;
+            opacity: 0.6;
+        }
+
+        #lion-particles {
+            z-index: 1;
+        }
+
+        /* === METİN KATMANI === */
+        .text-overlay {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            pointer-events: none;
+            /* Mouse canvas'a geçsin */
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            font-size: 60px;
+            font-weight: 900;
+            color: transparent;
+            background: linear-gradient(180deg, #fff 20%, var(--gold) 80%);
+            -webkit-background-clip: text;
+            background-clip: text;
+            text-transform: uppercase;
+            letter-spacing: 10px;
+            opacity: 0;
+            transform: scale(0.8) translateY(20px);
+            animation: revealTitle 2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+            animation-delay: 1.5s;
+            text-shadow: 0 10px 30px rgba(255, 215, 0, 0.2);
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 14px;
+            color: #888;
+            letter-spacing: 6px;
+            margin-top: 15px;
+            opacity: 0;
+            animation: fadeIn 2s ease forwards;
+            animation-delay: 2.5s;
+        }
+
+        @keyframes revealTitle {
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* === VIGNETTE & ÇERÇEVE === */
+        .vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 50%, #000 100%);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .border-frame {
+            position: absolute;
+            inset: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 20;
+            pointer-events: none;
+        }
+
+        .corner {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            border: 2px solid var(--gold);
+            transition: 0.5s;
+        }
+
+        .tl {
+            top: 20px;
+            left: 20px;
+            border-right: 0;
+            border-bottom: 0;
+        }
+
+        .tr {
+            top: 20px;
+            right: 20px;
+            border-left: 0;
+            border-bottom: 0;
+        }
+
+        .bl {
+            bottom: 20px;
+            left: 20px;
+            border-right: 0;
+            border-top: 0;
+        }
+
+        .br {
+            bottom: 20px;
+            right: 20px;
+            border-left: 0;
+            border-top: 0;
+        }
+
+        /* Hover Efekti */
+        .slide-container:hover .corner {
+            width: 40px;
+            height: 40px;
+            box-shadow: 0 0 15px var(--gold);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- CANVAS KATMANLARI -->
+        <canvas id="bg-stars"></canvas>
+        <canvas id="lion-particles"></canvas>
+
+        <div class="vignette"></div>
+        <div class="border-frame"></div>
+
+        <!-- KÖŞE SÜSLERİ -->
+        <div class="corner tl"></div>
+        <div class="corner tr"></div>
+        <div class="corner bl"></div>
+        <div class="corner br"></div>
+
+        <!-- METİN İÇERİĞİ -->
+        <div class="text-overlay">
+            <div class="main-title">TEŞEKKÜRLER</div>
+            <div class="sub-title">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const w = 960;
+            const h = 540;
+
+            // --- 1. ARKA PLAN YILDIZLARI (WARP SPEED) ---
+            const bgCanvas = document.getElementById('bg-stars');
+            const bgCtx = bgCanvas.getContext('2d');
+            bgCanvas.width = w * dpr; bgCanvas.height = h * dpr;
+            bgCtx.scale(dpr, dpr);
+
+            const stars = Array.from({ length: 150 }, () => ({
+                x: Math.random() * w,
+                y: Math.random() * h,
+                z: Math.random() * 2 // Derinlik
+            }));
+
+            function drawBg() {
+                bgCtx.clearRect(0, 0, w, h);
+                bgCtx.fillStyle = '#fff';
+
+                stars.forEach(s => {
+                    s.y -= 0.2 * s.z; // Yukarı doğru yavaş hareket
+                    if (s.y < 0) { s.y = h; s.x = Math.random() * w; }
+
+                    const alpha = Math.random() * 0.5 + 0.1;
+                    bgCtx.globalAlpha = alpha;
+                    bgCtx.beginPath(); bgCtx.arc(s.x, s.y, s.z * 0.8, 0, Math.PI * 2); bgCtx.fill();
+                });
+                bgCtx.globalAlpha = 1;
+                requestAnimationFrame(drawBg);
+            }
+            drawBg();
+
+
+            // --- 2. ASLAN PARÇACIK SİSTEMİ ---
+            const lionCanvas = document.getElementById('lion-particles');
+            const ctx = lionCanvas.getContext('2d');
+            lionCanvas.width = w * dpr; lionCanvas.height = h * dpr;
+            ctx.scale(dpr, dpr);
+
+            // Aslan Yüzü Koordinatları (Basitleştirilmiş Geometri)
+            // Bu noktalar parçacıkların "Ev" (Home) hedefleridir.
+            const lionPoints = [];
+            const scale = 1.8;
+            const ox = w / 2; // Offset X
+            const oy = h / 2 - 20; // Offset Y
+
+            // Yüz Şekli (Manuel Koordinatlar - Simetrik)
+            const coords = [
+                // Burun
+                [0, 20], [-10, 10], [10, 10], [0, 40],
+                // Gözler
+                [-30, -10], [-20, -15], [-40, -15], [-30, -5], // Sol
+                [30, -10], [20, -15], [40, -15], [30, -5],   // Sağ
+                // Alın
+                [-20, -40], [20, -40], [0, -30],
+                // Yele (Dairesel Dağılım)
+            ];
+
+            // Yüz noktalarını ekle
+            coords.forEach(p => lionPoints.push({ x: ox + p[0] * scale, y: oy + p[1] * scale, type: 'face' }));
+
+            // Yele Noktalarını Oluştur (Rastgele ama şekilli)
+            for (let i = 0; i < 300; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const r = 60 * scale + Math.random() * 60; // Yarıçap
+                lionPoints.push({
+                    x: ox + Math.cos(angle) * r,
+                    y: oy + Math.sin(angle) * r,
+                    type: 'mane'
+                });
+            }
+
+            // Parçacık Nesneleri
+            const particles = lionPoints.map(p => ({
+                tx: p.x, ty: p.y, // Target (Hedef)
+                x: Math.random() * w, // Başlangıç (Rastgele)
+                y: Math.random() * h,
+                vx: 0, vy: 0,
+                type: p.type,
+                color: p.type === 'face' ? '#FFD700' : (Math.random() > 0.5 ? '#DAA520' : '#CD853F')
+            }));
+
+            // Mouse Etkileşimi
+            let mx = -1000, my = -1000;
+            document.addEventListener('mousemove', e => {
+                const rect = lionCanvas.getBoundingClientRect();
+                mx = (e.clientX - rect.left) * (w / rect.width);
+                my = (e.clientY - rect.top) * (h / rect.height);
+            });
+
+            function drawLion() {
+                ctx.clearRect(0, 0, w, h);
+
+                // Bağlantı Çizgileri (Ağ Yapısı)
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.1)';
+                ctx.lineWidth = 0.5;
+
+                // Parçacıkları Güncelle ve Çiz
+                particles.forEach(p => {
+                    // 1. Hedefe Git (Yaylanma Hareketi)
+                    const dx = p.tx - p.x;
+                    const dy = p.ty - p.y;
+
+                    p.vx += dx * 0.005; // Çekim gücü
+                    p.vy += dy * 0.005;
+                    p.vx *= 0.92; // Sürtünme
+                    p.vy *= 0.92;
+
+                    // 2. Mouse Etkileşimi (Kaçış)
+                    const mdx = mx - p.x;
+                    const mdy = my - p.y;
+                    const dist = Math.sqrt(mdx * mdx + mdy * mdy);
+                    if (dist < 80) {
+                        const force = (80 - dist) / 80;
+                        p.vx -= mdx * force * 0.05;
+                        p.vy -= mdy * force * 0.05;
+                    }
+
+                    p.x += p.vx;
+                    p.y += p.vy;
+
+                    // Çizim
+                    ctx.fillStyle = p.color;
+                    const size = p.type === 'face' ? 2.5 : 1.5;
+                    ctx.beginPath(); ctx.arc(p.x, p.y, size, 0, Math.PI * 2); ctx.fill();
+
+                    // Yakın parçacıkları bağla (Sadece Yele İçin)
+                    if (p.type === 'mane' && Math.random() > 0.98) {
+                        // Rastgele bir başkasına bağla (Görsel efekt)
+                        // Performans için hepsini taramıyoruz
+                        const partner = particles[Math.floor(Math.random() * particles.length)];
+                        const d2 = Math.hypot(p.x - partner.x, p.y - partner.y);
+                        if (d2 < 50) {
+                            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(partner.x, partner.y); ctx.stroke();
+                        }
+                    }
+                });
+
+                // Aslanın Gözleri (Parlayan Efekt) - Sabit konumda değil, parçacıkların ortalamasında
+                // Basitlik için manuel ekleyelim
+                const eyeLX = ox - 30 * scale;
+                const eyeLY = oy - 10 * scale;
+                const eyeRX = ox + 30 * scale;
+
+                // Göz Parlaması (Yanıp Sönen)
+                const blink = Math.sin(Date.now() * 0.003) > 0.98 ? 0.1 : 1;
+                const glow = 10 + Math.random() * 10;
+
+                ctx.shadowBlur = glow; ctx.shadowColor = '#00f3ff';
+                ctx.fillStyle = `rgba(255, 255, 255, ${blink})`;
+
+                // Parçacıklar yerine oturduğunda gözler belirsin
+                if (Date.now() % 5000 > 2000) {
+                    ctx.beginPath(); ctx.arc(eyeLX, eyeLY, 3, 0, Math.PI * 2); ctx.fill();
+                    ctx.beginPath(); ctx.arc(eyeRX, eyeLY, 3, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.shadowBlur = 0;
+
+                requestAnimationFrame(drawLion);
+            }
+
+            // Animasyonu biraz gecikmeli başlat ki açılışta patlama etkisi olsun
+            setTimeout(drawLion, 100);
+        };
+    </script>
+</body>
+
+</html>

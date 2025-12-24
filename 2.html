@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 2 (Full Screen)</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --bg: #050505;
+            --glass: rgba(20, 20, 20, 0.9);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SABİT BOYUTLU KONTEYNER === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background-color: #0a0a0a;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            /* Ölçekleme Merkezi */
+            transform-origin: center center;
+        }
+
+        /* === CANLI ARKA PLAN === */
+        canvas#node-network {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+            opacity: 0.35;
+        }
+
+        /* === BAŞLIK ALANI === */
+        .header-area {
+            position: absolute;
+            top: 25px;
+            left: 40px;
+            z-index: 10;
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        .header-area span {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 3px;
+            opacity: 0.9;
+        }
+
+        h1 {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            font-size: 38px;
+            font-weight: 900;
+            margin: 0;
+            color: #fff;
+            text-transform: uppercase;
+            white-space: nowrap;
+            line-height: 1;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+        }
+
+        h1 em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        /* === MERKEZİ HUB === */
+        .hub-container {
+            position: absolute;
+            top: 55%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 800px;
+            height: 420px;
+            z-index: 10;
+        }
+
+        /* Merkez Çekirdek */
+        .core-node {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 110px;
+            height: 110px;
+            background: rgba(5, 5, 5, 0.95);
+            border: 2px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 30px var(--gold-glow);
+            z-index: 20;
+        }
+
+        .core-node::after {
+            content: '';
+            position: absolute;
+            inset: -6px;
+            border: 1px dashed var(--gold);
+            border-radius: 50%;
+            animation: spin 20s linear infinite;
+        }
+
+        .core-label {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            text-align: center;
+            color: var(--gold);
+            font-size: 12px;
+            letter-spacing: 2px;
+            line-height: 1.2;
+        }
+
+        /* === VERİ DÜĞÜMLERİ (Kapsüller) === */
+        .data-node {
+            position: absolute;
+            width: 210px;
+            padding: 10px 12px;
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: 0.3s ease;
+            z-index: 15;
+            animation: floatNode 4s ease-in-out infinite alternate;
+        }
+
+        @keyframes floatNode {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-5px);
+            }
+        }
+
+        .data-node:hover {
+            border-color: var(--gold);
+            background: rgba(255, 215, 0, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Fix transform conflict for centered nodes */
+        .n2:hover,
+        .n5:hover {
+            transform: translateY(-50%);
+        }
+
+        /* Pozisyonlar */
+        /* Sol Sütun */
+        .n1 {
+            top: 10px;
+            left: 20px;
+            animation-delay: 0s;
+        }
+
+        /* n2 ve n5 için transform-conflict giderildi ve animasyon kaldırıldı */
+        .n2 {
+            top: 50%;
+            left: -10px;
+            transform: translateY(-50%);
+            animation: none;
+        }
+
+        .n3 {
+            bottom: 10px;
+            left: 20px;
+            animation-delay: 1s;
+        }
+
+        /* Sağ Sütun */
+        .n4 {
+            top: 10px;
+            right: 20px;
+            animation-delay: 0.2s;
+        }
+
+        .n5 {
+            top: 50%;
+            right: -10px;
+            transform: translateY(-50%);
+            animation: none;
+        }
+
+        .n6 {
+            bottom: 10px;
+            right: 20px;
+            animation-delay: 1.2s;
+        }
+
+        .node-id {
+            width: 28px;
+            height: 28px;
+            border: 1px solid var(--gold);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            font-weight: 700;
+            color: var(--gold);
+            font-size: 11px;
+            flex-shrink: 0;
+            background: rgba(255, 215, 0, 0.1);
+        }
+
+        .node-text h3 {
+            margin: 0 0 2px 0;
+            font-size: 11px;
+            color: var(--gold);
+            text-transform: uppercase;
+            font-weight: 700;
+        }
+
+        .node-text p {
+            margin: 0;
+            font-size: 9px;
+            color: #ddd;
+            line-height: 1.2;
+            font-weight: 400;
+        }
+
+        /* Bağlantı Çizgileri (SVG) */
+        .connections-svg {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* === FOOTER === */
+        .footer-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        @keyframes spin {
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container">
+        <canvas id="node-network"></canvas>
+
+        <!-- Başlık -->
+        <div class="header-area">
+            <span>SİSTEM ANALİZİ // 02</span>
+            <h1>GİRİŞ VE <em>MOTİVASYON</em></h1>
+        </div>
+
+        <!-- Hub Sistemi -->
+        <div class="hub-container">
+            <svg class="connections-svg" viewBox="0 0 800 420">
+                <defs>
+                    <filter id="glow">
+                        <feGaussianBlur stdDeviation="2" result="coloredBlur" />
+                        <feMerge>
+                            <feMergeNode in="coloredBlur" />
+                            <feMergeNode in="SourceGraphic" />
+                        </feMerge>
+                    </filter>
+                </defs>
+
+                <g stroke="rgba(255,215,0,0.15)" stroke-width="1">
+                    <path id="path1" d="M400,210 L130,40" fill="none" />
+                    <path id="path2" d="M400,210 L100,210" fill="none" />
+                    <path id="path3" d="M400,210 L130,380" fill="none" />
+
+                    <path id="path4" d="M400,210 L670,40" fill="none" />
+                    <path id="path5" d="M400,210 L700,210" fill="none" />
+                    <path id="path6" d="M400,210 L670,380" fill="none" />
+                </g>
+
+                <!-- Hareketli Veri Noktaları -->
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="3s" repeatCount="indefinite">
+                        <mpath href="#path1" />
+                    </animateMotion>
+                </circle>
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="4s" repeatCount="indefinite">
+                        <mpath href="#path2" />
+                    </animateMotion>
+                </circle>
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="3.5s" repeatCount="indefinite">
+                        <mpath href="#path3" />
+                    </animateMotion>
+                </circle>
+
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="3.2s" repeatCount="indefinite">
+                        <mpath href="#path4" />
+                    </animateMotion>
+                </circle>
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="4.5s" repeatCount="indefinite">
+                        <mpath href="#path5" />
+                    </animateMotion>
+                </circle>
+                <circle r="3" fill="#FFD700" filter="url(#glow)">
+                    <animateMotion dur="3.8s" repeatCount="indefinite">
+                        <mpath href="#path6" />
+                    </animateMotion>
+                </circle>
+            </svg>
+
+            <!-- Merkez Çekirdek -->
+            <div class="core-node">
+                <div class="core-label">LOA<br><span
+                        style="font-size: 8px; opacity:0.6; letter-spacing: 2px;">ALGORİTMA</span></div>
+            </div>
+
+            <!-- 6 Madde -->
+            <div class="data-node n1">
+                <div class="node-id">01</div>
+                <div class="node-text">
+                    <h3>Problem Tanımı</h3>
+                    <p>Mühendislikte arama uzayı üssel büyür, yöntemler yetersiz kalır.</p>
+                </div>
+            </div>
+
+            <div class="data-node n2">
+                <div class="node-id">02</div>
+                <div class="node-text">
+                    <h3>Limitler</h3>
+                    <p>Klasik yöntemler yerel tuzaklara takılır, global çözüm kaçar.</p>
+                </div>
+            </div>
+
+            <div class="data-node n3">
+                <div class="node-id">03</div>
+                <div class="node-text">
+                    <h3>Biyo-Esinli</h3>
+                    <p>Doğa, milyonlarca yıllık evrimle en iyi stratejileri sunar.</p>
+                </div>
+            </div>
+
+            <div class="data-node n4">
+                <div class="node-id">04</div>
+                <div class="node-text">
+                    <h3>Sosyal Yapı</h3>
+                    <p>Sürü ve Göçebe yaşam tarzları, keşif dengesini kurar.</p>
+                </div>
+            </div>
+
+            <div class="data-node n5">
+                <div class="node-id">05</div>
+                <div class="node-text">
+                    <h3>İş Birliği</h3>
+                    <p>Koordineli avlanma ve savunma başarıyı artırır.</p>
+                </div>
+            </div>
+
+            <div class="data-node n6">
+                <div class="node-id">06</div>
+                <div class="node-text">
+                    <h3>Bilgi Paylaşımı</h3>
+                    <p>Göç ve çiftleşme, sürüler arası veri akışını sağlar.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-panel">
+            <div>>> DURUM: AKTİF</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+    </div>
+
+    <script>
+        // === OTOMATİK ÖLÇEKLENDİRME (Auto-Scale) ===
+        function resize() {
+            const container = document.querySelector('.slide-container');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        // === CANLI AĞ EFEKTİ ===
+        const dpr = Math.max(window.devicePixelRatio || 1, 2);
+        const canvas = document.getElementById('node-network');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 960 * dpr;
+        canvas.height = 540 * dpr;
+        ctx.scale(dpr, dpr);
+
+        let dots = [];
+        for (let i = 0; i < 50; i++) {
+            dots.push({
+                x: Math.random() * 960,
+                y: Math.random() * 540,
+                vx: (Math.random() - 0.5) * 0.3,
+                vy: (Math.random() - 0.5) * 0.3
+            });
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, 960, 540);
+            dots.forEach(d => {
+                d.x += d.vx; d.y += d.vy;
+                if (d.x < 0 || d.x > 960) d.vx *= -1;
+                if (d.y < 0 || d.y > 540) d.vy *= -1;
+
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.4)';
+                ctx.beginPath(); ctx.arc(d.x, d.y, 1.5, 0, Math.PI * 2); ctx.fill();
+
+                dots.forEach(d2 => {
+                    let dist = Math.hypot(d.x - d2.x, d.y - d2.y);
+                    if (dist < 90) {
+                        ctx.strokeStyle = `rgba(255, 215, 0, ${0.15 * (1 - dist / 90)})`;
+                        ctx.lineWidth = 0.5;
+                        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d2.x, d2.y); ctx.stroke();
+                    }
+                });
+            });
+            requestAnimationFrame(draw);
+        }
+        draw();
+    </script>
+</body>
+
+</html>

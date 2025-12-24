@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LOA - Slide 16: Real Data Tables</title>
+    <link rel="stylesheet" href="fonts.css">
+<style>
+    
+
+    :root {
+        --gold: #FFD700;
+        --gold-dim: rgba(255, 215, 0, 0.1);
+        --red-alert: #ff3333;
+        --bg-dark: #050505;
+        --glass-panel: rgba(12, 12, 12, 0.95);
+        --border: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+        margin: 0; padding: 0;
+        background-color: #000;
+        display: flex; justify-content: center; align-items: center;
+        height: 100vh;
+        width: 100vw;
+        font-family: 'Rajdhani-TR', sans-serif;
+        overflow: hidden;
+    }
+
+    /* === SAHNE === */
+    .slide-container {
+        width: 960px; height: 540px;
+        position: relative;
+        background: radial-gradient(circle at 50% 50%, #151515 0%, #000 100%);
+        border: 1px solid #333;
+        box-shadow: 0 0 80px rgba(0,0,0,1);
+        overflow: hidden;
+        box-sizing: border-box;
+        transform-origin: center center;
+        display: flex;
+        flex-direction: column;
+        padding: 30px; /* Padding azaltıldı */
+    }
+
+    /* === ARKA PLAN DEKOR === */
+    .bg-grid {
+        position: absolute; inset: 0;
+        background-image: 
+            linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+        background-size: 60px 60px;
+        opacity: 0.5; pointer-events: none; z-index: 0;
+    }
+
+    /* === ÜST ETİKET === */
+    .slide-tag {
+        position: absolute; top: 15px; left: 30px;
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 10px; color: #444; letter-spacing: 2px;
+        border-left: 3px solid var(--gold); padding-left: 10px;
+        z-index: 10;
+    }
+
+    /* === İÇERİK DÜZENİ === */
+    .tables-wrapper {
+        flex: 1;
+        display: flex; flex-direction: column;
+        gap: 15px; /* Boşluk */
+        justify-content: center; 
+        z-index: 10;
+        margin-top: 10px;
+        overflow: hidden;
+    }
+
+    /* === TABLO KONTEYNER STİLLERİ === */
+    .data-table-container {
+        flex: 1; /* Eşit yükseklik */
+        background: rgba(10, 10, 10, 0.9);
+        border: 1px solid var(--border);
+        border-top: 3px solid var(--gold); 
+        border-radius: 4px;
+        padding: 0;
+        display: flex; flex-direction: column;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.5);
+        overflow: hidden;
+    }
+
+    .table-header-box {
+        padding: 5px 10px;
+        background: #111;
+        border-bottom: 1px solid rgba(255,255,255,0.1);
+        display: flex; justify-content: space-between; align-items: center;
+        flex-shrink: 0;
+    }
+    .t-title { font-family: 'Rajdhani-TR', sans-serif; font-size: 11px; color: var(--gold); font-weight: bold; letter-spacing: 1px; }
+    .t-sub { font-family: 'Rajdhani-TR', sans-serif; font-size: 9px; color: #666; }
+
+    /* Scroll Alanı */
+    .scroll-area {
+        overflow: auto; flex: 1;
+        scrollbar-width: thin;
+        scrollbar-color: #444 #111;
+    }
+    .scroll-area::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-area::-webkit-scrollbar-track { background: #111; }
+    .scroll-area::-webkit-scrollbar-thumb { background: #444; border-radius: 3px; }
+
+    /* Tablo Yapısı */
+    table {
+        width: 100%; border-collapse: collapse;
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 9px; /* Font çok küçük veriler için */
+        white-space: nowrap;
+    }
+    
+    th {
+        text-align: center; padding: 6px 4px;
+        color: var(--gold); 
+        font-weight: bold; font-size: 9px;
+        border-bottom: 1px solid rgba(255,255,255,0.2);
+        background: rgba(255,255,255,0.03);
+        text-transform: uppercase;
+        position: sticky; top: 0; z-index: 2;
+    }
+    
+    /* İlk iki sütun (Func ve Metric) Sabit */
+    th:nth-child(1), td:nth-child(1),
+    th:nth-child(2), td:nth-child(2) {
+        position: sticky; z-index: 3;
+        background: #0f0f0f; 
+        border-right: 1px solid rgba(255,255,255,0.1);
+        text-align: left;
+    }
+    th:nth-child(1), th:nth-child(2) { z-index: 4; } /* Başlıklar en üstte */
+    
+    td:nth-child(1) { left: 0; width: 30px; font-weight:bold; color:#888; }
+    td:nth-child(2) { left: 30px; width: 60px; color:#aaa; }
+
+    td {
+        padding: 4px 6px;
+        color: #ccc;
+        border-bottom: 1px solid rgba(255,255,255,0.05);
+        text-align: center;
+    }
+
+    /* Satır Grupları */
+    .group-start td { border-top: 1px solid rgba(255,255,255,0.1); }
+    
+    /* LOA Sütunu Vurgusu (Son Sütun) */
+    th:last-child, td:last-child {
+        background: rgba(255, 215, 0, 0.05);
+        color: #fff;
+        font-weight: bold;
+        border-left: 1px solid rgba(255, 215, 0, 0.2);
+    }
+    th:last-child { color: var(--gold); }
+
+    /* Footer */
+    .footer-line {
+        position: absolute; bottom: 10px; left: 30px; right: 30px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        display: flex; justify-content: space-between; padding-top: 5px;
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 9px; color: #444;
+    }
+
+</style>
+</head>
+<body>
+
+    <div class="slide-container" id="slide">
+        <div class="bg-grid"></div>
+        <div class="slide-tag">VERİ ANALİZİ & SONUÇLAR</div>
+
+        <div class="tables-wrapper">
+            
+            <!-- TABLE 3: UNIMODAL (F1) -->
+            <div class="data-table-container">
+                <div class="table-header-box">
+                    <span class="t-title">TABLE 3</span>
+                    <span class="t-sub">UNIMODAL FUNCTIONS (Comparitive Results)</span>
+                </div>
+                <div class="scroll-area">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Func</th>
+                                <th>Metric</th>
+                                <th>IWO</th>
+                                <th>BBO</th>
+                                <th>GSA</th>
+                                <th>HuS</th>
+                                <th>BA</th>
+                                <th>WWO</th>
+                                <th>LOA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- F1 Data -->
+                            <tr class="group-start">
+                                <td rowspan="4">f1</td>
+                                <td>Max</td>
+                                <td>2.77E+06</td><td>8.09E+07</td><td>5.31E+07</td><td>1.26E+07</td><td>5.51E+08</td><td>1.17E+06</td><td>3.90E+05</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>3.44E+05</td><td>5.75E+06</td><td>4.56E+06</td><td>1.61E+06</td><td>1.18E+08</td><td>1.44E+05</td><td>2.43E+04</td>
+                            </tr>
+                            <tr>
+                                <td>Median</td>
+                                <td>1.42E+06</td><td>2.14E+07</td><td>8.37E+06</td><td>5.10E+06</td><td>3.10E+08</td><td>6.26E+05</td><td>1.45E+05</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>5.72E+05</td><td>1.67E+07</td><td>1.32E+07</td><td>2.62E+06</td><td>1.05E+08</td><td>2.45E+05</td><td>1.32E+05</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TABLE 5: HYBRID/MULTIMODAL (F17-F22) -->
+            <div class="data-table-container" style="border-top-color: var(--red-alert); flex: 2;">
+                <div class="table-header-box">
+                    <span class="t-title" style="color:var(--red-alert)">TABLE 5</span>
+                    <span class="t-sub">HYBRID FUNCTIONS (f17 - f22)</span>
+                </div>
+                <div class="scroll-area">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th style="color:var(--red-alert)">Func</th>
+                                <th>Metric</th>
+                                <th>IWO</th>
+                                <th>BBO</th>
+                                <th>GSA</th>
+                                <th>HuS</th>
+                                <th>BA</th>
+                                <th>WWO</th>
+                                <th>LOA</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- f17 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f17</td>
+                                <td>Max</td>
+                                <td>3.50E+05</td><td>2.31E+07</td><td>1.14E+06</td><td>1.10E+06</td><td>9.90E+06</td><td>6.16E+04</td><td>1.80E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>5.37E+03</td><td>1.26E+06</td><td>1.85E+05</td><td>1.43E+04</td><td>1.45E+06</td><td>6.71E+03</td><td>1.70E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>6.75E+04</td><td>3.13E+06</td><td>5.63E+05</td><td>1.51E+05</td><td>4.24E+06</td><td>2.61E+04</td><td>1.73E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>6.85E+04</td><td>4.19E+06</td><td>2.20E+05</td><td>1.61E+05</td><td>1.79E+06</td><td>1.24E+04</td><td>3.10E+01</td>
+                            </tr>
+
+                            <!-- f18 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f18</td>
+                                <td>Max</td>
+                                <td>1.80E+04</td><td>1.03E+05</td><td>4.20E+03</td><td>1.09E+04</td><td>3.64E+08</td><td>2.73E+03</td><td>1.85E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>2.26E+03</td><td>6.74E+03</td><td>2.02E+03</td><td>2.02E+03</td><td>1.33E+07</td><td>1.85E+03</td><td>1.80E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>4.35E+03</td><td>2.28E+04</td><td>2.13E+03</td><td>2.73E+03</td><td>8.54E+07</td><td>2.01E+03</td><td>1.82E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>3.69E+03</td><td>1.97E+04</td><td>3.78E+02</td><td>2.25E+03</td><td>1.00E+08</td><td>1.25E+02</td><td>1.63E+01</td>
+                            </tr>
+
+                            <!-- f19 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f19</td>
+                                <td>Max</td>
+                                <td>1.91E+03</td><td>1.98E+03</td><td>2.00E+03</td><td>2.04E+03</td><td>2.06E+06</td><td>1.91E+03</td><td>1.92E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>1.90E+03</td><td>1.91E+03</td><td>1.91E+03</td><td>1.91E+03</td><td>1.95E+03</td><td>1.90E+03</td><td>1.90E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>1.91E+03</td><td>1.91E+03</td><td>2.00E+03</td><td>1.92E+03</td><td>2.01E+03</td><td>1.91E+03</td><td>1.90E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>1.65E+00</td><td>2.77E+01</td><td>3.43E+01</td><td>3.31E+01</td><td>2.03E+01</td><td>1.38E+00</td><td>7.12E+00</td>
+                            </tr>
+
+                            <!-- f20 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f20</td>
+                                <td>Max</td>
+                                <td>5.34E+03</td><td>8.62E+04</td><td>6.82E+04</td><td>6.03E+04</td><td>4.44E+04</td><td>1.58E+04</td><td>2.00E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>2.30E+03</td><td>8.64E+03</td><td>2.32E+03</td><td>2.22E+04</td><td>5.40E+03</td><td>2.14E+03</td><td>2.00E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>2.74E+03</td><td>2.72E+04</td><td>1.77E+04</td><td>3.68E+04</td><td>1.63E+04</td><td>4.25E+03</td><td>2.00E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>7.00E+02</td><td>1.76E+04</td><td>1.39E+04</td><td>8.49E+03</td><td>1.03E+04</td><td>3.18E+03</td><td>4.62E-01</td>
+                            </tr>
+
+                            <!-- f21 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f21</td>
+                                <td>Max</td>
+                                <td>9.03E+04</td><td>1.67E+06</td><td>3.09E+05</td><td>1.66E+05</td><td>3.34E+06</td><td>1.76E+05</td><td>2.11E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>6.74E+03</td><td>6.70E+04</td><td>5.87E+04</td><td>1.07E+04</td><td>1.43E+05</td><td>3.70E+03</td><td>2.10E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>3.35E+04</td><td>4.22E+05</td><td>1.71E+05</td><td>4.70E+04</td><td>9.17E+05</td><td>2.92E+04</td><td>2.10E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>2.30E+04</td><td>3.35E+05</td><td>6.53E+04</td><td>4.24E+04</td><td>7.51E+05</td><td>3.50E+04</td><td>2.06E+00</td>
+                            </tr>
+
+                            <!-- f22 -->
+                            <tr class="group-start">
+                                <td rowspan="4">f22</td>
+                                <td>Max</td>
+                                <td>2.52E+03</td><td>3.28E+03</td><td>3.63E+03</td><td>3.67E+03</td><td>3.56E+03</td><td>2.85E+03</td><td>2.21E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Min</td>
+                                <td>2.23E+03</td><td>2.25E+03</td><td>2.63E+03</td><td>2.37E+03</td><td>2.72E+03</td><td>2.22E+03</td><td>2.21E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Med</td>
+                                <td>2.36E+03</td><td>2.71E+03</td><td>3.15E+03</td><td>3.08E+03</td><td>3.14E+03</td><td>2.48E+03</td><td>2.21E+03</td>
+                            </tr>
+                            <tr>
+                                <td>Std</td>
+                                <td>7.34E+01</td><td>2.34E+02</td><td>2.50E+02</td><td>2.67E+02</td><td>2.05E+02</td><td>1.43E+02</td><td>4.86E-01</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-line">
+            <span>COMPARATIVE ANALYSIS</span>
+            <span>OPTIMIZATION BENCHMARKS</span>
+        </div>
+    </div>
+
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth/960, window.innerHeight/540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+    </script>
+</body>
+</html>

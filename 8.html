@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 8: Roaming (Fixed Layout V2)</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.3);
+            --red-alert: #ff3333;
+            --red-dim: rgba(255, 51, 51, 0.2);
+            --bg: #050505;
+            --glass-panel: rgba(15, 15, 15, 0.85);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 30% 50%, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === ARKA PLAN: SİMÜLASYON KATMANI === */
+        .simulation-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 1;
+        }
+
+        canvas#bg-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === GRID & DEKORASYON === */
+        .grid-overlay {
+            position: absolute;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            z-index: 2;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        /* === BAŞLIK (SOL ÜST) === */
+        .header-block {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            z-index: 20;
+            border-left: 4px solid var(--gold);
+            /* SARI VURGU */
+            padding-left: 15px;
+        }
+
+        .header-sub {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .header-main {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+        }
+
+        .header-main em {
+            font-style: normal;
+            color: var(--gold);
+        }
+
+        /* SARI */
+
+        /* === SAĞ PANEL: HOLOGRAFİK KARTLAR === */
+        .holo-stack {
+            position: absolute;
+            top: 100px;
+            right: 40px;
+            bottom: 60px;
+            width: 340px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 10;
+            justify-content: center;
+        }
+
+        .holo-card {
+            background: linear-gradient(90deg, rgba(20, 20, 20, 0.9) 0%, rgba(20, 20, 20, 0.6) 100%);
+            border: 1px solid var(--border);
+            border-right: 3px solid var(--gold);
+            /* SARI */
+            border-radius: 4px;
+            padding: 15px;
+            position: relative;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            box-shadow: -10px 10px 30px rgba(0, 0, 0, 0.5);
+            /* Transform 3D kaldırıldı - Pixelation Fix */
+            transform: translateX(0);
+            transition: 0.3s;
+        }
+
+        .holo-card:hover {
+            transform: translateX(-5px);
+            border-color: var(--gold);
+            background: rgba(25, 25, 25, 0.95);
+        }
+
+        .card-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 10px;
+        }
+
+        .card-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* SARI */
+        .card-icon {
+            font-size: 10px;
+            color: #666;
+            font-family: 'Rajdhani-TR', sans-serif;
+        }
+
+        /* İçerik Stilleri */
+        .desc-text {
+            font-size: 11px;
+            color: #ccc;
+            line-height: 1.4;
+            font-family: 'Rajdhani-TR';
+        }
+
+        .math-box {
+            background: rgba(255, 51, 51, 0.05);
+            /* Kırmızı zemin */
+            border: 1px dashed rgba(255, 51, 51, 0.2);
+            padding: 8px;
+            margin-top: 8px;
+            border-radius: 4px;
+            text-align: center;
+        }
+
+        .math-eq {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #eee;
+            display: block;
+        }
+
+        .hl-red {
+            color: var(--red-alert);
+            font-weight: bold;
+        }
+
+        .hl-gold {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* Roaming Görseli */
+        .roam-viz {
+            height: 60px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 10px;
+        }
+
+        .r-circle {
+            width: 40px;
+            height: 40px;
+            border: 1px dashed var(--red-alert);
+            /* Kırmızı */
+            border-radius: 50%;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: pulseRing 2s infinite;
+        }
+
+        .r-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--red-alert);
+            border-radius: 50%;
+        }
+
+        @keyframes pulseRing {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+
+            100% {
+                transform: scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        /* === FOOTER === */
+        .footer-panel {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            font-family: monospace;
+            color: rgba(255, 255, 255, 0.3);
+            font-size: 9px;
+            letter-spacing: 1px;
+            z-index: 20;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- ARKA PLAN SİMÜLASYONU -->
+        <div class="simulation-layer">
+            <canvas id="bg-sim"></canvas>
+        </div>
+        <div class="grid-overlay"></div>
+
+        <!-- BAŞLIK -->
+        <div class="header-block">
+            <span class="header-sub">LOA OPERATÖRLERİ // 08</span>
+            <div class="header-main">GEZİNME <em>(ROAMING)</em></div>
+        </div>
+
+        <!-- HOLOGRAFİK KARTLAR (SAĞ) -->
+        <div class="holo-stack">
+
+            <!-- KART 1: STRATEJİ -->
+            <div class="holo-card">
+                <div class="card-head">
+                    <span class="card-title">YEREL ARAMA</span>
+                    <span class="card-icon">LOCAL_SEARCH</span>
+                </div>
+                <div class="desc-text">
+                    Erkek aslanlar, mevcut bölgeleri (Territory) içerisinde rastgele hareket ederek (Roaming) daha iyi
+                    avlanma pozisyonları ararlar.
+                </div>
+            </div>
+
+            <!-- KART 2: MANTIK -->
+            <div class="holo-card">
+                <div class="card-head">
+                    <span class="card-title">KONUM GÜNCELLEME</span>
+                    <span class="card-icon">LOGIC</span>
+                </div>
+                <div class="desc-text">
+                    Eğer yeni keşfedilen pozisyon mevcut pozisyondan daha iyiyse (Fitness artışı), aslan oraya yerleşir.
+                    Aksi halde eski yerinde kalır.
+                </div>
+                <div class="roam-viz">
+                    <div class="r-circle">
+                        <div class="r-dot"></div>
+                    </div>
+                    <span style="font-size:10px; color:var(--red-alert); margin-left:10px;">Scanning Area...</span>
+                </div>
+            </div>
+
+            <!-- KART 3: FORMÜL -->
+            <div class="holo-card">
+                <div class="card-head">
+                    <span class="card-title">GEZİNME VEKTÖRÜ</span>
+                    <span class="card-icon">EQ. 8</span>
+                </div>
+                <div class="math-box">
+                    <span class="math-eq">
+                        X' = <span class="hl-red">X</span> + rand() × <span class="hl-gold">distance</span> × <span
+                            class="hl-red">unit_vec</span>
+                    </span>
+                </div>
+                <div class="desc-text" style="margin-top:8px; font-size:10px; color:#888;">
+                    Mevcut konuma (X), rastgele bir yön ve mesafede sapma eklenir.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-panel">
+            <div>>> DURUM: AKTİF</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        // === RESPONSIVE SCALE ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+            // ==========================================
+            // ARKA PLAN SİMÜLASYONU: ROAMING
+            // ==========================================
+            const canvas = document.getElementById('bg-sim');
+            const ctx = canvas.getContext('2d');
+            const container = document.querySelector('.slide-container');
+
+            canvas.width = container.clientWidth * dpr;
+            canvas.height = container.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = container.clientWidth;
+            const h = container.clientHeight;
+            let time = 0;
+
+            // Erkek Aslanlar (Male Lions)
+            const males = [];
+            // Sol tarafta serbestçe dolaşsınlar
+            // safeWidth sağ panelden uzaklaşması için ayarlandı
+            const safeWidth = w - 450;
+            // safeHeight footer çizgisine değmemesi için azaltıldı (h - 100 -> h - 160)
+            const safeHeight = h - 160;
+            // Territory Alanı Tanımları
+            const tX = 20;
+            const tY = 100;
+            const tW = safeWidth;
+            const tH = safeHeight;
+
+            for (let i = 0; i < 5; i++) {
+                males.push({
+                    x: Math.random() * (tW - 60) + tX + 30,
+                    y: Math.random() * (tH - 60) + tY + 30,
+                    targetX: Math.random() * (tW - 60) + tX + 30,
+                    targetY: Math.random() * (tH - 60) + tY + 30,
+                    history: [], // İz geçmişi
+                    state: 'moving' // moving, checking
+                });
+            }
+
+            function drawSim() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.01;
+
+                // --- TERRITORY BOUNDARY (Bölge Sınırı) ---
+                // Belirgin bir çerçeve çizelim
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.15)'; // Altın sarısı, düşük opaklık
+                ctx.lineWidth = 1;
+                ctx.setLineDash([10, 5]); // Kesikli çizgi
+                ctx.strokeRect(tX, tY, tW, tH);
+
+                // Köşe Süsleri
+                const cornerSize = 10;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+
+                // Sol Üst
+                ctx.beginPath(); ctx.moveTo(tX, tY + cornerSize); ctx.lineTo(tX, tY); ctx.lineTo(tX + cornerSize, tY); ctx.stroke();
+                // Sağ Üst
+                ctx.beginPath(); ctx.moveTo(tX + tW - cornerSize, tY); ctx.lineTo(tX + tW, tY); ctx.lineTo(tX + tW, tY + cornerSize); ctx.stroke();
+                // Sağ Alt
+                ctx.beginPath(); ctx.moveTo(tX + tW, tY + tH - cornerSize); ctx.lineTo(tX + tW, tY + tH); ctx.lineTo(tX + tW - cornerSize, tY + tH); ctx.stroke();
+                // Sol Alt
+                ctx.beginPath(); ctx.moveTo(tX + cornerSize, tY + tH); ctx.lineTo(tX, tY + tH); ctx.lineTo(tX, tY + tH - cornerSize); ctx.stroke();
+
+                // Territory Label
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.5)';
+                ctx.font = '10px Share Tech Mono-TR';
+                ctx.fillText('TERRITORY LIMIT', tX + 5, tY + 12);
+
+
+                males.forEach(lion => {
+                    // Hareket Mantığı
+                    const dx = lion.targetX - lion.x;
+                    const dy = lion.targetY - lion.y;
+                    const dist = Math.hypot(dx, dy);
+
+                    if (dist > 5) {
+                        lion.x += dx * 0.02; // Yumuşak hareket
+                        lion.y += dy * 0.02;
+
+                        // İzi kaydet (kısa kuyruk)
+                        if (time % 0.1 < 0.02) {
+                            lion.history.push({ x: lion.x, y: lion.y });
+                            if (lion.history.length > 25) lion.history.shift();
+                        }
+                    } else {
+                        // Hedefe vardı, yeni hedef seç (Roaming)
+                        if (Math.random() > 0.96) {
+                            // Yeni hedef territory içinde olmalı
+                            lion.targetX = Math.max(tX + 20, Math.min(tX + tW - 20, lion.x + (Math.random() - 0.5) * 250));
+                            lion.targetY = Math.max(tY + 20, Math.min(tY + tH - 20, lion.y + (Math.random() - 0.5) * 250));
+                        }
+                    }
+
+                    // --- GEZİNME İZİ (PATH) TASARIMI ---
+                    // Noktalı/Ayak izi benzeri yapı
+                    ctx.beginPath();
+                    // Bezier curve ile yumuşatma yapılabilir veya düz çizgi
+                    // Noktalı çizgi kullanalım
+                    lion.history.forEach((p, idx) => {
+                        if (idx === 0) ctx.moveTo(p.x, p.y);
+                        else ctx.lineTo(p.x, p.y);
+                    });
+
+                    // Stil: Kırmızımsı, noktalı
+                    ctx.strokeStyle = `rgba(255, 51, 51, 0.3)`;
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([2, 6]); // Nokta - Boşluk
+                    ctx.stroke();
+                    ctx.setLineDash([]); // Reset
+
+                    // Hedef Noktası (Hayalet - Kırmızı)
+                    ctx.fillStyle = 'rgba(255, 51, 51, 0.2)';
+                    ctx.beginPath(); ctx.arc(lion.targetX, lion.targetY, 2, 0, Math.PI * 2); ctx.fill();
+
+                    // --- ASLAN GÖRÜNÜMÜ ---
+                    // Aslan (SARI Nokta - Erkek Aslan)
+                    // Yele Efekti (Dış halka)
+                    ctx.shadowBlur = 10; ctx.shadowColor = 'rgba(255, 215, 0, 0.5)';
+                    ctx.fillStyle = 'rgba(255, 215, 0, 0.1)';
+                    ctx.beginPath(); ctx.arc(lion.x, lion.y, 8, 0, Math.PI * 2); ctx.fill();
+
+                    // Merkez
+                    ctx.fillStyle = '#FFD700';
+                    ctx.beginPath(); ctx.arc(lion.x, lion.y, 4, 0, Math.PI * 2); ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    // Tarama Halkası (KIRMIZI - Roaming Radar)
+                    const pulse = (Math.sin(time * 4 + lion.x) + 1) / 2;
+                    ctx.strokeStyle = `rgba(255, 51, 51, ${0.4 - pulse * 0.2})`;
+                    ctx.lineWidth = 1;
+                    ctx.beginPath(); ctx.arc(lion.x, lion.y, 12 + pulse * 8, 0, Math.PI * 2); ctx.stroke();
+
+                    // --- ETİKET: ERKEK ASLAN ---
+                    ctx.fillStyle = '#FFD700';
+                    ctx.font = '9px Orbitron-TR'; // Font boyutu
+                    ctx.fillText('ERKEK ASLAN', lion.x + 10, lion.y - 5);
+                });
+
+                requestAnimationFrame(drawSim);
+            }
+            drawSim();
+        };
+    </script>
+</body>
+
+</html>

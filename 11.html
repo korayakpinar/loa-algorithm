@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 11: Dome Defense</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.4);
+            --red-alert: #ff3333;
+            --red-glow: rgba(255, 51, 51, 0.4);
+            --bg-dark: #050505;
+            --glass-panel: rgba(10, 10, 10, 0.85);
+            --border: rgba(255, 255, 255, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 60%, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 80px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === CANVAS KATMANI (3D SAVUNMA) === */
+        .canvas-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        canvas#defense-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === HEADER === */
+        .header-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            /* Ortala */
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.8) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: #fff;
+            line-height: 1;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === BİLGİ KARTLARI (Holografik) === */
+        .holo-card {
+            position: absolute;
+            background: var(--glass-panel);
+            border: 1px solid var(--border);
+            padding: 12px;
+            width: 220px;
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 4px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            transition: transform 0.3s;
+        }
+
+        .holo-card:hover {
+            /* transform: scale(1.02); -- Kaldırıldı (İstek üzerine) */
+            background: rgba(15, 15, 15, 0.95);
+        }
+
+        .card-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 11px;
+            color: #fff;
+            margin-bottom: 6px;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .desc-text {
+            font-size: 10px;
+            color: #ccc;
+            line-height: 1.4;
+        }
+
+        /* --- KONUMLANDIRMA --- */
+
+        /* SOL: RESIDENT (GOLD) */
+        .card-resident {
+            top: 120px;
+            left: 40px;
+            border-left: 3px solid var(--gold);
+        }
+
+        /* SAĞ: NOMAD (RED) */
+        .card-nomad {
+            top: 120px;
+            right: 40px;
+            border-right: 3px solid var(--red-alert);
+            text-align: right;
+        }
+
+        .card-nomad .card-title {
+            flex-direction: row-reverse;
+        }
+
+        /* ALT ORTA: DENKLEM KARTI */
+        .card-math {
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 360px;
+            text-align: center;
+            border-bottom: 3px solid #fff;
+            background: rgba(10, 10, 10, 0.7);
+        }
+
+        .math-eq {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 13px;
+            color: #fff;
+            letter-spacing: 1px;
+        }
+
+        .hl-gold {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        .hl-red {
+            color: var(--red-alert);
+            font-weight: bold;
+        }
+
+        /* İkonlar (Fontsuz - CSS ile) */
+        .icon-shield {
+            width: 12px;
+            height: 12px;
+            border: 2px solid var(--gold);
+            border-radius: 50% 50% 50% 0;
+            transform: rotate(-45deg);
+            display: inline-block;
+        }
+
+        .icon-sword {
+            width: 12px;
+            height: 2px;
+            background: var(--red-alert);
+            transform: rotate(45deg);
+            position: relative;
+        }
+
+        .icon-sword::after {
+            content: '';
+            position: absolute;
+            width: 12px;
+            height: 2px;
+            background: var(--red-alert);
+            transform: rotate(90deg);
+        }
+
+        /* === FOOTER === */
+        .footer-section {
+            position: absolute;
+            bottom: 15px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 8px;
+            z-index: 20;
+        }
+
+        .footer-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- 3D SAVUNMA SİMÜLASYONU -->
+        <div class="canvas-layer">
+            <canvas id="defense-canvas"></canvas>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header-section">
+            <div class="header-content">
+                <span class="sub-title">LOA OPERATÖRLERİ // 11</span>
+                <div class="main-title">SAVUNMA <span>(DEFENSE)</span></div>
+            </div>
+        </div>
+
+        <!-- KART 1: YERLEŞİK (RESIDENT) -->
+        <div class="holo-card card-resident">
+            <div class="card-title">
+                <span style="color:var(--gold)">RESIDENT</span>
+                <div class="icon-shield"></div>
+            </div>
+            <div class="desc-text">
+                Bölgeyi (Territory) savunan erkek aslan. Eğer fitness değeri saldırgandan yüksekse konumunu korur.
+            </div>
+        </div>
+
+        <!-- KART 2: GÖÇEBE (NOMAD) -->
+        <div class="holo-card card-nomad">
+            <div class="card-title">
+                <span style="color:var(--red-alert)">NOMAD</span>
+                <div class="icon-sword"></div>
+            </div>
+            <div class="desc-text">
+                Bölgeye saldıran göçebe aslan. Eğer yerleşik aslandan daha güçlüyse (Better Fitness) bölgeyi ele
+                geçirir.
+            </div>
+        </div>
+
+        <!-- KART 3: DENKLEM -->
+        <div class="holo-card card-math">
+            <div class="math-eq">
+                Resident = <span class="hl-red">Nomad</span> &nbsp; if Fit(<span class="hl-red">N</span>) > Fit(<span
+                    class="hl-gold">R</span>)
+            </div>
+            <div style="font-size:9px; color:#aaa; margin-top:4px;">
+                *Güçlü olan hayatta kalır (Survival of the Fittest)
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-text">>> DURUM: AKTİF</div>
+            <div class="footer-text">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        // === RESPONSIVE SCALE ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('defense-canvas');
+            const ctx = canvas.getContext('2d');
+
+            const parent = canvas.parentElement;
+            canvas.width = parent.clientWidth * dpr;
+            canvas.height = parent.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            let time = 0;
+
+            // Simülasyon Değişkenleri
+            const centerX = w / 2;
+            const centerY = h / 2 + 30; // Perspektif merkezi biraz aşağıda
+            const territoryRadius = 140; // X yarıçapı
+            const territoryScaleY = 0.4; // Y basıklığı (Perspektif için)
+
+            // Aslan Durumları
+            let nomadAngle = 0;
+            let nomadDist = 300;
+            let attackState = 'orbit'; // orbit, attack, clash, retreat
+            let clashTimer = 0;
+            let winner = 'resident'; // resident, nomad
+
+            function drawDefense() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.02;
+
+                // --- 1. PERSPEKTİF ZEMİN (GRID) ---
+                ctx.save();
+                ctx.translate(centerX, centerY);
+
+                // Bölge Tabanı (Dönen Disk)
+                ctx.beginPath();
+                ctx.ellipse(0, 0, territoryRadius, territoryRadius * territoryScaleY, 0, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.05)';
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.3)';
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 10]);
+
+                // Disk dönüş efekti
+                const rotOffset = time * 0.2;
+                ctx.stroke(); // Sabit halka
+
+                // İç halkalar (Radar gibi)
+                ctx.beginPath();
+                ctx.ellipse(0, 0, territoryRadius * 0.6, territoryRadius * 0.6 * territoryScaleY, 0, 0, Math.PI * 2);
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.1)';
+                ctx.stroke();
+
+                ctx.restore();
+
+                // --- 2. YERLEŞİK ASLAN (MERKEZ) ---
+                // "Kalkan" Efekti
+                const shieldPulse = 1 + Math.sin(time * 3) * 0.05;
+                const rX = centerX;
+                const rY = centerY - 10; // Hafif yukarıda (3D)
+
+                // Kalkan
+                ctx.fillStyle = 'rgba(255, 215, 0, 0.1)';
+                ctx.beginPath();
+                ctx.ellipse(rX, rY, 30 * shieldPulse, 30 * shieldPulse * 0.8, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.5)';
+                ctx.lineWidth = 1;
+                ctx.stroke();
+
+                // Aslan (Nokta)
+                ctx.shadowBlur = 20; ctx.shadowColor = '#FFD700';
+                ctx.fillStyle = '#FFD700';
+                ctx.beginPath(); ctx.arc(rX, rY, 8, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Etiket
+                ctx.fillStyle = '#FFD700'; ctx.font = '10px Share Tech Mono-TR'; ctx.textAlign = 'center';
+                ctx.fillText('RESIDENT', rX, rY - 40);
+
+
+                // --- 3. GÖÇEBE ASLAN (HAREKETLİ) ---
+
+                // Mantık: Yörüngede dön -> Saldır -> Çarpış -> Geri çekil
+                if (attackState === 'orbit') {
+                    nomadAngle += 0.03;
+                    nomadDist = 280 + Math.sin(time) * 20;
+                    if (Math.random() > 0.99) {
+                        attackState = 'attack';
+                        winner = Math.random() > 0.5 ? 'resident' : 'nomad'; // Sonucu belirle
+                    }
+                }
+                else if (attackState === 'attack') {
+                    nomadDist -= 8; // Hızlı yaklaş
+                    if (nomadDist <= 40) {
+                        attackState = 'clash';
+                        clashTimer = 0;
+                    }
+                }
+                else if (attackState === 'clash') {
+                    clashTimer++;
+                    // Titreme efekti
+                    nomadDist = 40 + (Math.random() - 0.5) * 5;
+                    if (clashTimer > 30) {
+                        attackState = 'retreat';
+                    }
+                }
+                else if (attackState === 'retreat') {
+                    if (winner === 'resident') {
+                        nomadDist += 5; // Geri çekil
+                        if (nomadDist > 280) attackState = 'orbit';
+                    } else {
+                        // Nomad kazandı, merkeze yerleşti animasyonu
+                        // Basitçe resetleyelim döngü için
+                        nomadDist += 5;
+                        if (nomadDist > 280) attackState = 'orbit';
+                    }
+                }
+
+                // Nomad Pozisyonu (Perspektifli)
+                const nX = centerX + Math.cos(nomadAngle) * nomadDist;
+                const nY = centerY + Math.sin(nomadAngle) * nomadDist * territoryScaleY - 10; // Yükseklik ayarı
+
+                // İz (Trail)
+                ctx.strokeStyle = 'rgba(255, 51, 51, 0.2)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([2, 4]);
+                ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.lineTo(nX, nY); ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Nomad Çizimi
+                const nomadColor = (winner === 'nomad' && attackState === 'retreat') ? '#FFD700' : '#ff3333'; // Kazanınca renk değişebilir
+
+                ctx.shadowBlur = 20; ctx.shadowColor = nomadColor;
+                ctx.fillStyle = nomadColor;
+                ctx.beginPath(); ctx.arc(nX, nY, 6, 0, Math.PI * 2); ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Nomad Etiketi
+                ctx.fillStyle = nomadColor;
+                ctx.fillText(attackState === 'clash' ? 'VS' : 'NOMAD', nX, nY - 20);
+
+                // --- 4. ÇARPIŞMA EFEKTİ (CLASH) ---
+                if (attackState === 'clash') {
+                    // Ortada patlama halkası
+                    const blastR = (clashTimer * 2) % 30;
+                    ctx.strokeStyle = `rgba(255, 255, 255, ${1 - clashTimer / 30})`;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(centerX, centerY - 10, blastR, blastR * 0.6, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    // Şimşekler
+                    ctx.beginPath();
+                    ctx.moveTo(rX, rY);
+                    ctx.lineTo(nX, nY);
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = Math.random() * 3;
+                    ctx.stroke();
+                }
+
+                // --- 5. SONUÇ METNİ (HUD) ---
+                if (attackState === 'retreat') {
+                    ctx.font = 'bold 14px Orbitron-TR';
+                    if (winner === 'resident') {
+                        ctx.fillStyle = '#FFD700';
+                        ctx.fillText('DEFENSE SUCCESSFUL', centerX, centerY + 80);
+                    } else {
+                        ctx.fillStyle = '#ff3333';
+                        ctx.fillText('INTRUDER TAKEOVER', centerX, centerY + 80);
+                    }
+                }
+
+                requestAnimationFrame(drawDefense);
+            }
+            drawDefense();
+        };
+    </script>
+</body>
+
+</html>

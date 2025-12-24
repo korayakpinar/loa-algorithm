@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 17: Conclusion Red App Fix</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        
+
+        :root {
+            --gold: #FFD700;
+            --gold-glow: rgba(255, 215, 0, 0.5);
+            --red-alert: #ff3333;
+            /* İSTEK: Kırmızı renk anahtarı */
+            --blue-tech: #00f3ff;
+            --bg-dark: #020205;
+            --glass: rgba(10, 10, 15, 0.85);
+            --border: rgba(255, 255, 255, 0.1);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: var(--bg-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === SAHNE === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 50%, #151520 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            perspective: 1000px;
+        }
+
+        /* === CANVAS KATMANLARI === */
+        .canvas-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+        }
+
+        canvas#core-sim {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* === HEADER === */
+        .header-section {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 90px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 20;
+            background: linear-gradient(180deg, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0) 100%);
+        }
+
+        .header-content {
+            text-align: center;
+        }
+
+        .sub-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: var(--gold);
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 2px;
+        }
+
+        .main-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 36px;
+            font-weight: 900;
+            color: #fff;
+            text-transform: uppercase;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        .main-title span {
+            color: var(--gold);
+        }
+
+        /* === YAN PANELLER (BİLGİ KUTULARI) === */
+        .info-panel {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 260px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInPanel 1s forwards;
+        }
+
+        .panel-left {
+            left: 50px;
+            border-left: 3px solid var(--gold);
+            animation-delay: 0.5s;
+        }
+
+        /* İSTEK: Sağ Panel KIRMIZI */
+        .panel-right {
+            right: 50px;
+            border-right: 3px solid var(--red-alert);
+            text-align: right;
+            animation-delay: 0.8s;
+        }
+
+        @keyframes fadeInPanel {
+            from {
+                opacity: 0;
+                transform: translateY(-40%);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(-50%);
+            }
+        }
+
+        .panel-head {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 14px;
+            color: #fff;
+            font-weight: bold;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-left .panel-head span {
+            color: var(--gold);
+        }
+
+        /* İSTEK: Başlık Rengi Kırmızı */
+        .panel-right .panel-head span {
+            color: var(--red-alert);
+        }
+
+        .panel-right .panel-head {
+            flex-direction: row-reverse;
+        }
+
+        .list-item {
+            font-size: 12px;
+            color: #ccc;
+            margin-bottom: 10px;
+            line-height: 1.4;
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .panel-right .list-item {
+            flex-direction: row-reverse;
+        }
+
+        .bullet {
+            min-width: 6px;
+            height: 6px;
+            margin-top: 5px;
+            background: #555;
+            border-radius: 50%;
+            box-shadow: 0 0 5px rgba(255, 255, 255, 0.2);
+        }
+
+        .panel-left .bullet {
+            background: var(--gold);
+            box-shadow: 0 0 8px var(--gold);
+        }
+
+        /* İSTEK: Nokta Rengi Kırmızı */
+        .panel-right .bullet {
+            background: var(--red-alert);
+            box-shadow: 0 0 8px var(--red-alert);
+        }
+
+        /* === ALT ÖZET (BOTTOM BAR) === */
+        .summary-bar {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 500px;
+            text-align: center;
+            background: rgba(0, 0, 0, 0.6);
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            padding: 10px 30px;
+            z-index: 10;
+            backdrop-filter: blur(5px);
+        }
+
+        .sum-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 12px;
+            color: #eee;
+            letter-spacing: 1px;
+        }
+
+        .sum-hl {
+            color: var(--gold);
+            font-weight: bold;
+        }
+
+        /* === FOOTER === */
+        .footer-section {
+            position: absolute;
+            bottom: 10px;
+            left: 40px;
+            right: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            padding-top: 5px;
+            z-index: 20;
+        }
+
+        .footer-text {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* === BAĞLANTI ÇİZGİLERİ (SVG) === */
+        svg.connections {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        path {
+            stroke-width: 1;
+            fill: none;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+
+        <!-- CANVAS (CORE) -->
+        <div class="canvas-layer">
+            <canvas id="core-sim"></canvas>
+        </div>
+
+        <!-- HEADER -->
+        <div class="header-section">
+            <div class="header-content">
+                <span class="sub-title">LOA PROJESİ // 17</span>
+                <div class="main-title">SONUÇ & <span>DEĞERLENDİRME</span></div>
+            </div>
+        </div>
+
+        <!-- SVG BAĞLANTILAR (Dinamik Efekt) -->
+        <svg class="connections">
+            <!-- Sol Panelden Merkeze -->
+            <path d="M 310 270 L 400 270 L 480 270" stroke="url(#gradLeft)" class="anim-path" />
+            <defs>
+                <linearGradient id="gradLeft" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="var(--gold)" stop-opacity="0.1" />
+                    <stop offset="100%" stop-color="var(--gold)" stop-opacity="0.8" />
+                </linearGradient>
+                <!-- İSTEK: Sağ Gradyan Kırmızı Yapıldı -->
+                <linearGradient id="gradRight" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="var(--red-alert)" stop-opacity="0.8" />
+                    <stop offset="100%" stop-color="var(--red-alert)" stop-opacity="0.1" />
+                </linearGradient>
+            </defs>
+            <!-- Sağ Panelden Merkeze -->
+            <path d="M 650 270 L 560 270 L 480 270" stroke="url(#gradRight)" />
+        </svg>
+
+        <!-- SOL PANEL: AVANTAJLAR -->
+        <div class="info-panel panel-left">
+            <div class="panel-head">
+                <span>GÜÇLÜ YÖNLER</span>
+                <i class="fas fa-check-circle" style="font-size:12px; color:#555;"></i>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Yüksek Yakınsama:</strong> Yerel tuzaklardan kaçarak (Nomad etkisi) global sonuca hızlı
+                    ulaşır.</div>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Denge (Balance):</strong> Keşif (Exploration) ve Sömürü (Exploitation) arasında optimum
+                    denge.</div>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Çeşitlilik:</strong> Göç ve çiftleşme operatörleri ile popülasyon çeşitliliği korunur.
+                </div>
+            </div>
+        </div>
+
+        <!-- SAĞ PANEL: UYGULAMALAR (KIRMIZI) -->
+        <div class="info-panel panel-right">
+            <div class="panel-head">
+                <i class="fas fa-cogs" style="font-size:12px; color:#555;"></i>
+                <span>UYGULAMALAR</span>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Mühendislik:</strong> Yapısal tasarım, ağ optimizasyonu ve robotik planlama.</div>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Veri Bilimi:</strong> Kümeleme (Clustering), özellik seçimi ve yapay sinir ağları eğitimi.
+                </div>
+            </div>
+            <div class="list-item">
+                <div class="bullet"></div>
+                <div><strong>Gelecek:</strong> Çok amaçlı (Multi-objective) ve hibrit model geliştirmeleri.</div>
+            </div>
+        </div>
+
+        <!-- ALT ÖZET -->
+        <div class="summary-bar">
+            <div class="sum-text">
+                SONUÇ: LOA, <span class="sum-hl">GA</span> ve <span class="sum-hl">PSO</span> algoritmalarına göre daha
+                üstün performans sergilemiştir.
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer-section">
+            <div class="footer-text">>> STATUS: OPTIMIZATION COMPLETE</div>
+            <div class="footer-text">LION OPTIMIZATION ALGORITHM</div>
+        </div>
+
+    </div>
+
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const scale = Math.min(window.innerWidth / 960, window.innerHeight / 540);
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.onload = function () {
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+            const canvas = document.getElementById('core-sim');
+            const ctx = canvas.getContext('2d');
+            const parent = canvas.parentElement;
+
+            canvas.width = parent.clientWidth * dpr;
+            canvas.height = parent.clientHeight * dpr;
+            ctx.scale(dpr, dpr);
+
+            const w = parent.clientWidth;
+            const h = parent.clientHeight;
+            const cx = w / 2;
+            const cy = h / 2;
+            let time = 0;
+
+            // 3D Küre Noktaları (Fibonacci Sphere)
+            const numPoints = 100;
+            const points = [];
+            const radius = 90;
+
+            for (let i = 0; i < numPoints; i++) {
+                const phi = Math.acos(1 - 2 * (i + 0.5) / numPoints);
+                const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+
+                points.push({
+                    x: radius * Math.sin(phi) * Math.cos(theta),
+                    y: radius * Math.sin(phi) * Math.sin(theta),
+                    z: radius * Math.cos(phi)
+                });
+            }
+
+            function drawCore() {
+                ctx.clearRect(0, 0, w, h);
+                time += 0.01;
+
+                // --- 1. DÖNEN HALKALAR ---
+                ctx.save();
+                ctx.translate(cx, cy);
+
+                // Dış Halka (Altın)
+                ctx.rotate(time * 0.2);
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.1)';
+                ctx.lineWidth = 1;
+                ctx.setLineDash([20, 10]);
+                ctx.beginPath(); ctx.arc(0, 0, 160, 0, Math.PI * 2); ctx.stroke();
+
+                // Orta Halka (Ters Yön - KIRMIZI YAPILDI)
+                ctx.rotate(-time * 0.4);
+                ctx.strokeStyle = 'rgba(255, 51, 51, 0.15)'; // Mavi'den Kırmızıya
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath(); ctx.arc(0, 0, 130, 0, Math.PI * 2); ctx.stroke();
+
+                ctx.restore();
+
+                // --- 2. 3D KRİSTAL ÇEKİRDEK ---
+                ctx.save();
+                ctx.translate(cx, cy);
+
+                // Dönüş Matrisi (Y ve X ekseninde)
+                const rotX = time * 0.5;
+                const rotY = time * 0.3;
+
+                // Noktaları Dönüştür ve Çiz
+                const projected = [];
+                points.forEach(p => {
+                    let x1 = p.x * Math.cos(rotY) - p.z * Math.sin(rotY);
+                    let z1 = p.x * Math.sin(rotY) + p.z * Math.cos(rotY);
+                    let y1 = p.y * Math.cos(rotX) - z1 * Math.sin(rotX);
+                    let z2 = p.y * Math.sin(rotX) + z1 * Math.cos(rotX);
+
+                    const scale = 300 / (300 + z2);
+                    projected.push({
+                        x: x1 * scale,
+                        y: y1 * scale,
+                        z: z2,
+                        s: scale
+                    });
+                });
+
+                // Bağlantıları Çiz
+                ctx.strokeStyle = 'rgba(255, 215, 0, 0.15)';
+                ctx.lineWidth = 1;
+                for (let i = 0; i < projected.length; i++) {
+                    const p1 = projected[i];
+                    for (let j = i + 1; j < projected.length; j++) {
+                        const p2 = projected[j];
+                        const d = (p1.x - p2.x) ** 2 + (p1.y - p2.y) ** 2;
+                        if (d < 900) {
+                            const alpha = (p1.s + p2.s) / 2 * 0.3;
+                            ctx.strokeStyle = `rgba(255, 215, 0, ${alpha})`;
+                            ctx.beginPath(); ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); ctx.stroke();
+                        }
+                    }
+                }
+
+                // Noktaları Çiz
+                projected.forEach(p => {
+                    const alpha = Math.max(0.1, (p.s - 0.5));
+                    ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+
+                    if (Math.random() > 0.98) {
+                        ctx.shadowBlur = 10; ctx.shadowColor = '#fff';
+                    } else {
+                        ctx.shadowBlur = 0;
+                    }
+
+                    ctx.beginPath(); ctx.arc(p.x, p.y, 1.5 * p.s, 0, Math.PI * 2); ctx.fill();
+                });
+
+                ctx.shadowBlur = 0;
+
+                // Çekirdek Parlaması
+                const grad = ctx.createRadialGradient(0, 0, 0, 0, 0, 60);
+                grad.addColorStop(0, 'rgba(255, 215, 0, 0.4)');
+                grad.addColorStop(1, 'rgba(255, 215, 0, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath(); ctx.arc(0, 0, 60, 0, Math.PI * 2); ctx.fill();
+
+                ctx.restore();
+
+                requestAnimationFrame(drawCore);
+            }
+            drawCore();
+        };
+    </script>
+</body>
+
+</html>

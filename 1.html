@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Slayt 1 - Kapak</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background-color: #000;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background-color: #050505;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            border: 1px solid #333;
+            box-shadow: 0 0 100px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            /* Scaling için merkez noktası */
+            transform-origin: center center;
+        }
+
+        /* ANA GORSEL: Güçlü bir aslan portresi */
+        .lion-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://images.unsplash.com/photo-1546182990-dffeafbe841d?ixlib=rb-4.0.3&auto=format&fit=crop&w=1600&q=80');
+            background-size: cover;
+            background-position: center 20%;
+            z-index: 1;
+        }
+
+        /* ALGORITMA KATMANI: Dijital tarama çizgileri */
+        .algo-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                linear-gradient(rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.85)),
+                repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.15) 0px, rgba(0, 0, 0, 0.15) 1px, transparent 1px, transparent 2px);
+            z-index: 2;
+        }
+
+        /* SVG Algoritma Agi (Noktalar ve Cizgiler) */
+        .svg-nodes-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 0.2;
+            }
+
+            50% {
+                opacity: 0.6;
+            }
+
+            100% {
+                opacity: 0.2;
+            }
+        }
+
+        .node {
+            fill: #FFD700;
+            filter: drop-shadow(0 0 5px rgba(255, 215, 0, 0.6));
+            animation: pulse 3s infinite ease-in-out;
+        }
+
+        .link {
+            stroke: rgba(255, 215, 0, 0.15);
+            stroke-width: 1;
+        }
+
+        /* KOSE HEDEFELEME */
+        .corner {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border: 2px solid #FFD700;
+            z-index: 5;
+            opacity: 0.6;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.2);
+        }
+
+        .top-left {
+            top: 30px;
+            left: 30px;
+            border-right: none;
+            border-bottom: none;
+        }
+
+        .bottom-right {
+            bottom: 30px;
+            right: 30px;
+            border-left: none;
+            border-top: none;
+        }
+
+        .content {
+            position: relative;
+            z-index: 6;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            margin: 0;
+            color: #fff;
+            text-transform: uppercase;
+            letter-spacing: 6px;
+            font-weight: 900;
+            line-height: 1.1;
+        }
+
+        .title-accent {
+            color: #FFD700;
+            display: block;
+            text-shadow: 0 0 15px rgba(255, 215, 0, 0.5);
+            margin-top: 10px;
+        }
+
+        h2 {
+            font-size: 1.1rem;
+            margin-top: 15px;
+            font-weight: 300;
+            color: #bdc3c7;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+        }
+
+        .divider {
+            width: 120px;
+            height: 3px;
+            background: #FFD700;
+            margin: 25px auto;
+            box-shadow: 0 0 10px #FFD700;
+        }
+
+        .team-info {
+            margin-top: 30px;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 15px 30px;
+            display: inline-block;
+            border-left: 4px solid #FFD700;
+            backdrop-filter: blur(5px);
+            min-width: 320px;
+            text-align: left;
+            box-sizing: border-box;
+        }
+
+        .system-status {
+            position: absolute;
+            bottom: 30px;
+            left: 50px;
+            text-align: left;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.8rem;
+            color: #FFD700;
+            z-index: 6;
+        }
+
+        .course-info {
+            position: absolute;
+            bottom: 50px;
+            right: 50px;
+            text-align: right;
+            font-size: 0.8rem;
+            color: #aaa;
+            z-index: 6;
+            text-transform: uppercase;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container" id="slide">
+        <!-- Arka Plan Katmanlari -->
+        <div class="lion-bg"></div>
+        <div class="algo-overlay"></div>
+
+        <!-- SVG Algoritma Agi (Noktalar ve Cizgiler) -->
+        <svg class="svg-nodes-layer" viewBox="0 0 960 540">
+            <!-- Baglantilar -->
+            <line class="link" x1="150" y1="120" x2="350" y2="180" />
+            <line class="link" x1="350" y1="180" x2="280" y2="420" />
+            <line class="link" x1="280" y1="420" x2="150" y2="120" />
+            <line class="link" x1="750" y1="100" x2="820" y2="320" />
+            <line class="link" x1="820" y1="320" x2="680" y2="460" />
+            <line class="link" x1="350" y1="180" x2="750" y2="100" />
+
+            <!-- Dugumler -->
+            <circle class="node" cx="150" cy="120" r="3" style="animation-delay: 0s;" />
+            <circle class="node" cx="350" cy="180" r="3" style="animation-delay: 0.5s;" />
+            <circle class="node" cx="280" cy="420" r="3" style="animation-delay: 1s;" />
+            <circle class="node" cx="750" cy="100" r="3" style="animation-delay: 1.5s;" />
+            <circle class="node" cx="820" cy="320" r="3" style="animation-delay: 2s;" />
+            <circle class="node" cx="680" cy="460" r="3" style="animation-delay: 0.2s;" />
+            <circle class="node" cx="500" cy="60" r="3" style="animation-delay: 0.8s;" />
+        </svg>
+
+        <!-- Koseler -->
+        <div class="corner top-left"></div>
+        <div class="corner bottom-right"></div>
+
+        <div class="content">
+            <h1>ASLAN OPTIMIZASYON <span class="title-accent">ALGORITMASI</span></h1>
+            <h2>Lion Optimization Algorithm (LOA)</h2>
+
+            <div class="divider"></div>
+
+            <div class="team-info">
+                <strong
+                    style="color: #FFD700; text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem;">HAZIRLAYANLAR:</strong><br>
+                <div style="margin-top: 8px; color: #fff; line-height: 1.5; font-size: 0.95rem;">
+                    &bull; MELIH ESIYOK<br>
+                    &bull; KORAY AKPINAR<br>
+                    &bull; BERKE BEKAR
+                </div>
+            </div>
+        </div>
+
+        <!-- Alt Bilgiler -->
+        <div class="system-status">
+            > INITIALIZING LOA_AGENT...<br>
+            > STATUS: SEARCHING_GLOBAL_OPTIMUM<br>
+            > ITERATION: 0
+        </div>
+
+        <div class="course-info">
+            COMPUTER SCIENCE<br>
+            ESNEK HESAPLAMA TEKNIKLERI
+        </div>
+    </div>
+
+    <!-- Otomatik Ölçeklendirme Scripti -->
+    <script>
+        function resize() {
+            const container = document.getElementById('slide');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            // Ekran oranını koruyarak sığdır
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize(); // İlk yüklemede çalıştır
+    </script>
+
+</body>
+
+</html>

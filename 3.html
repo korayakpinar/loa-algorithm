@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>LOA - Slide 3 (Full Screen)</title>
+    <link rel="stylesheet" href="fonts.css">
+<style>
+    
+
+    :root {
+        --gold: #FFD700;
+        --gold-dim: rgba(255, 215, 0, 0.15);
+        --bg: #050505;
+        --glass: rgba(15, 15, 15, 0.85);
+        --border: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+        margin: 0; padding: 0;
+        background-color: #000;
+        display: flex; justify-content: center; align-items: center;
+        height: 100vh;
+        width: 100vw;
+        font-family: 'Rajdhani-TR', sans-serif;
+        overflow: hidden;
+    }
+
+    /* === 960x540 SABİT SAHNE (Ölçeklenebilir) === */
+    .slide-container {
+        width: 960px; height: 540px;
+        position: relative;
+        background: radial-gradient(circle at center, #1a1a1a 0%, #000 100%);
+        border: 1px solid #333;
+        box-shadow: 0 0 50px rgba(0,0,0,1);
+        overflow: hidden;
+        box-sizing: border-box;
+        /* Ölçekleme Merkezi */
+        transform-origin: center center;
+    }
+
+    /* === CANLI ARKA PLAN (RADAR TARAMASI) === */
+    .radar-scan {
+        position: absolute;
+        top: 50%; left: 25%; /* Sol panelin arkası */
+        width: 400px; height: 400px;
+        transform: translate(-50%, -50%);
+        border: 1px dashed rgba(255,215,0,0.1);
+        border-radius: 50%;
+        animation: spin 10s linear infinite;
+        z-index: 0;
+    }
+    .radar-scan::after {
+        content: ''; position: absolute; inset: 0;
+        background: conic-gradient(from 0deg, transparent 0%, rgba(255,215,0,0.1) 20%, transparent 40%);
+        border-radius: 50%;
+    }
+
+    /* === BAŞLIK ALANI === */
+    .header-area {
+        position: absolute;
+        top: 25px; left: 40px;
+        z-index: 10;
+        border-left: 4px solid var(--gold);
+        padding-left: 15px;
+    }
+
+    .header-area span {
+        font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+        color: var(--gold);
+        font-size: 10px; letter-spacing: 4px;
+        display: block; margin-bottom: 3px; opacity: 0.9;
+    }
+
+    h1 {
+        font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+        font-size: 38px; font-weight: 900;
+        margin: 0; color: #fff;
+        text-transform: uppercase; line-height: 1;
+        text-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+    }
+
+    h1 em { font-style: normal; color: var(--gold); }
+
+    /* === İÇERİK YAPISI (İKİ KUTU) === */
+    .main-grid {
+        position: absolute;
+        top: 100px; left: 40px; right: 40px; bottom: 50px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        z-index: 10;
+    }
+
+    /* KART STİLİ */
+    .tech-panel {
+        background: var(--glass);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        position: relative;
+        padding: 20px;
+        display: flex; flex-direction: column;
+        transition: 0.3s;
+        backdrop-filter: blur(10px);
+    }
+
+    .tech-panel:hover {
+        border-color: var(--gold);
+        box-shadow: 0 0 20px rgba(255,215,0,0.1);
+        transform: translateY(-2px);
+    }
+
+    /* Hareketli İkon Alanı */
+    .icon-zone {
+        height: 120px;
+        display: flex; justify-content: center; align-items: center;
+        position: relative;
+        border-bottom: 1px solid var(--gold-dim);
+        margin-bottom: 15px;
+        overflow: hidden;
+    }
+
+    /* Sol Panel İkonu: Kale/Sürü (Pride) */
+    .pride-icon {
+        width: 60px; height: 60px;
+        border: 2px solid var(--gold);
+        border-radius: 50%;
+        display: flex; justify-content: center; align-items: center;
+        position: relative;
+        box-shadow: 0 0 15px var(--gold-glow);
+    }
+    /* Etrafında dönen uydular (bireyler) */
+    .satellite {
+        position: absolute; width: 8px; height: 8px;
+        background: var(--gold); border-radius: 50%;
+        top: 50%; left: 50%;
+        margin: -4px 0 0 -4px;
+        animation: orbit 4s linear infinite;
+    }
+    .s1 { animation-duration: 3s; width: 6px; height: 6px; }
+    .s2 { animation-duration: 5s; animation-direction: reverse; }
+
+    @keyframes orbit {
+        from { transform: rotate(0deg) translateX(40px) rotate(0deg); }
+        to { transform: rotate(360deg) translateX(40px) rotate(-360deg); }
+    }
+
+    /* Sağ Panel İkonu: Harita Keşfi (Map Exploration) */
+    .map-grid {
+        position: absolute; inset: 0;
+        background-image: 
+            linear-gradient(rgba(255, 215, 0, 0.1) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255, 215, 0, 0.1) 1px, transparent 1px);
+        background-size: 20px 20px;
+        opacity: 0.3;
+    }
+    
+    .exploration-point {
+        position: absolute; width: 4px; height: 4px;
+        background: var(--gold);
+        box-shadow: 0 0 5px var(--gold);
+        opacity: 0;
+        animation: pulsePoint 2s ease-out forwards;
+    }
+
+    .explorer-path {
+        position: absolute; inset: 0;
+        stroke: var(--gold); stroke-width: 1; fill: none;
+        opacity: 0.6; stroke-dasharray: 5,5;
+    }
+
+    .scanner-line {
+        position: absolute; width: 100%; height: 2px;
+        background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        top: 0;
+        animation: scanMap 3s linear infinite;
+        opacity: 0.5;
+    }
+
+    @keyframes scanMap { 0% { top: 0; } 100% { top: 100%; } }
+    @keyframes pulsePoint { 0% { transform: scale(0); opacity: 1; } 100% { transform: scale(2); opacity: 0; } }
+
+    /* Metinler */
+    .panel-head h2 {
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 22px; color: #fff; margin: 0;
+        text-transform: uppercase;
+    }
+    .panel-head span {
+        font-size: 11px; color: var(--gold); letter-spacing: 2px;
+        display: block; margin-bottom: 10px;
+    }
+
+    .desc-list li {
+        font-size: 13px; color: #ccc; margin-bottom: 8px;
+        padding-left: 15px; position: relative; line-height: 1.3;
+    }
+    .desc-list li::before {
+        content: '■'; position: absolute; left: 0; color: var(--gold); font-size: 10px; top: 3px;
+    }
+
+    /* Alt Veri Barı (Progress) */
+    .pop-bar {
+        margin-top: auto;
+        font-size: 10px; color: #888;
+        display: flex; align-items: center; gap: 10px;
+    }
+    .bar-bg {
+        flex-grow: 1; height: 4px; background: #333; border-radius: 2px; overflow: hidden;
+    }
+    .bar-fill {
+        height: 100%; background: var(--gold);
+        width: 0; animation: fillBar 1s ease-out forwards 0.5s;
+    }
+    @keyframes fillBar { to { width: var(--w); } }
+
+    @keyframes spin { 100% { transform: translate(-50%,-50%) rotate(360deg); } }
+
+    /* === FOOTER === */
+    .footer-panel {
+        position: absolute; bottom: 10px; left: 40px; right: 40px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        padding-top: 5px;
+        display: flex; justify-content: space-between;
+        font-size: 9px; color: #555; font-family: monospace;
+    }
+
+</style>
+</head>
+<body>
+
+    <div class="slide-container" id="slide">
+        <!-- Arka Plan Radar Efekti (Sol Panel Arkası) -->
+        <div class="radar-scan"></div>
+
+        <!-- Başlık -->
+        <div class="header-area">
+            <span>DOĞADAN İLHAM // 03</span>
+            <h1>SOSYAL <em>YAPI</em></h1>
+        </div>
+
+        <!-- Ana Izgara -->
+        <div class="main-grid">
+            
+            <!-- SOL: Yerleşikler -->
+            <div class="tech-panel">
+                <div class="icon-zone">
+                    <div class="pride-icon">
+                        <span style="font-family:'Rajdhani-TR', sans-serif; font-size:10px; color:#fff;">SÜRÜ</span>
+                        <div class="satellite s1"></div>
+                        <div class="satellite s2"></div>
+                    </div>
+                </div>
+                <div class="panel-head">
+                    <h2>YERLEŞİK ASLANLAR</h2>
+                    <span>RESIDENT LIONS</span>
+                </div>
+                <ul class="desc-list">
+                    <li>Gruplar (Pride) halinde yaşarlar ve sosyaldirler.</li>
+                    <li>Dişiler, yavrular ve 1-2 erkekten oluşur.</li>
+                    <li>Belirli bir bölgeleri (Territory) vardır ve savunurlar.</li>
+                </ul>
+                <div class="pop-bar">
+                    <span>POPÜLASYON: ~80%</span>
+                    <div class="bar-bg"><div class="bar-fill" style="--w: 80%"></div></div>
+                </div>
+            </div>
+
+            <!-- SAĞ: Göçebeler -->
+            <div class="tech-panel">
+                <div class="icon-zone" id="map-zone">
+                    <!-- Harita Efekti -->
+                    <div class="map-grid"></div>
+                    <div class="scanner-line"></div>
+                    <!-- Keşif noktaları JS ile eklenecek -->
+                </div>
+                <div class="panel-head">
+                    <h2>GÖÇEBE ASLANLAR</h2>
+                    <span>NOMAD LIONS</span>
+                </div>
+                <ul class="desc-list">
+                    <li>Tek veya çift dolaşan, sürüsü olmayan aslanlardır.</li>
+                    <li>Sınırları yoktur, rastgele hareket ederler (Random Walk).</li>
+                    <li>Sürüden atılanlar göçebe olur, güçlü göçebeler sürüye girer.</li>
+                </ul>
+                <div class="pop-bar">
+                    <span>POPÜLASYON: ~20%</span>
+                    <div class="bar-bg"><div class="bar-fill" style="--w: 20%"></div></div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="footer-panel">
+            <div>>> DURUM: ANALİZ</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+    </div>
+
+    <script>
+        // === OTOMATİK ÖLÇEKLENDİRME (Auto-Scale) ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            // Ekran oranını koruyarak sığdır
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+            
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize(); // İlk yüklemede çalıştır
+
+        // === HARİTA KEŞİF ANİMASYONU ===
+        const mapZone = document.getElementById('map-zone');
+        
+        function createExplorationPoint() {
+            const point = document.createElement('div');
+            point.classList.add('exploration-point');
+            
+            // Rastgele konum (Icon zone içinde)
+            const x = Math.random() * 100; // Yüzde olarak
+            const y = Math.random() * 100;
+            
+            point.style.left = x + '%';
+            point.style.top = y + '%';
+            
+            mapZone.appendChild(point);
+            
+            // Animasyon bitince temizle
+            setTimeout(() => {
+                point.remove();
+            }, 2000);
+        }
+
+        // Sürekli yeni noktalar oluştur
+        setInterval(createExplorationPoint, 400);
+
+    </script>
+</body>
+</html>

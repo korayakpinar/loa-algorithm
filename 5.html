@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>LOA - Slide 5: Hunting OBL Strategy</title>
+    <link rel="stylesheet" href="fonts.css">
+    <style>
+        :root {
+            --gold: #FFD700;
+            --red-alert: #ff3333;
+            --white-dim: rgba(255, 255, 255, 0.8);
+            --bg: #050505;
+            --glass: rgba(15, 15, 15, 0.85);
+            --border: rgba(255, 215, 0, 0.15);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            font-family: 'Rajdhani-TR', sans-serif;
+            overflow: hidden;
+        }
+
+        /* === 960x540 SABİT SAHNE (Ölçeklenebilir) === */
+        .slide-container {
+            width: 960px;
+            height: 540px;
+            position: relative;
+            background: radial-gradient(circle at 50% 20%, #1a1a1a 0%, #000 100%);
+            border: 1px solid #333;
+            box-shadow: 0 0 60px rgba(0, 0, 0, 1);
+            overflow: hidden;
+            box-sizing: border-box;
+            transform-origin: center center;
+        }
+
+        /* === ARKA PLAN EFEKTLERİ === */
+        .grid-floor {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 35%;
+            background: linear-gradient(to top, rgba(255, 215, 0, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 215, 0, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+            transform: perspective(500px) rotateX(60deg);
+            z-index: 0;
+            opacity: 0.5;
+        }
+
+        /* === BAŞLIK ALANI === */
+        .header-area {
+            position: absolute;
+            top: 25px;
+            left: 40px;
+            z-index: 10;
+            border-left: 4px solid var(--gold);
+            padding-left: 15px;
+        }
+
+        .header-area span {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            color: var(--gold);
+            font-size: 10px;
+            letter-spacing: 4px;
+            display: block;
+            margin-bottom: 5px;
+            opacity: 0.9;
+        }
+
+        h1 {
+            font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+            font-size: 38px;
+            font-weight: 900;
+            margin: 0;
+            color: #fff;
+            text-transform: uppercase;
+            line-height: 0.9;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.2);
+        }
+
+        /* === İÇERİK DÜZENİ === */
+        .content-wrapper {
+            position: absolute;
+            top: 100px;
+            left: 40px;
+            right: 40px;
+            bottom: 40px;
+            display: flex;
+            gap: 30px;
+            z-index: 10;
+        }
+
+        /* PANEL STİLİ */
+        .holo-panel {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 20px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .corner-tl {
+            position: absolute;
+            top: -1px;
+            left: -1px;
+            width: 10px;
+            height: 10px;
+            border-top: 2px solid var(--gold);
+            border-left: 2px solid var(--gold);
+        }
+
+        .corner-br {
+            position: absolute;
+            bottom: -1px;
+            right: -1px;
+            width: 10px;
+            height: 10px;
+            border-bottom: 2px solid var(--gold);
+            border-right: 2px solid var(--gold);
+        }
+
+        .panel-header {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 16px;
+            color: var(--gold);
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        .panel-tag {
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #666;
+        }
+
+        /* CANVAS KUTUSU */
+        .viz-box {
+            flex: 1;
+            background: radial-gradient(circle, rgba(255, 215, 0, 0.02) 0%, transparent 80%);
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* AÇIKLAMA METNİ */
+        .desc-box {
+            margin-top: 15px;
+            font-size: 12px;
+            color: #ccc;
+            line-height: 1.4;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 3px solid var(--gold);
+        }
+
+        /* FORMÜL KUTUSU */
+        .math-code {
+            font-family: 'Rajdhani-TR', sans-serif;
+            color: var(--red-alert);
+            display: block;
+            margin-top: 5px;
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(255, 50, 50, 0.1);
+            padding: 5px;
+            text-align: center;
+            border: 1px solid rgba(255, 50, 50, 0.2);
+            border-radius: 4px;
+        }
+
+        .footer {
+            position: absolute;
+            bottom: 10px;
+            right: 40px;
+            font-family: 'Rajdhani-TR', sans-serif;
+            font-size: 10px;
+            color: #555;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="slide-container">
+        <div class="grid-floor"></div>
+
+        <div class="header-area">
+            <span>SİSTEM ANALİZİ // 05</span>
+            <h1>AVLANMA STRATEJİSİ</h1>
+        </div>
+
+        <div class="content-wrapper">
+
+            <div class="holo-panel">
+                <div class="corner-tl"></div>
+                <div class="corner-br"></div>
+
+                <div class="panel-header">
+                    <span class="panel-title">GRUP POZİSYONLARI</span>
+                    <span class="panel-tag">TACTICAL_MAP</span>
+                </div>
+
+                <div class="viz-box">
+                    <canvas id="c1"></canvas>
+                </div>
+
+                <div class="desc-box">
+                    Aslanlar avı çevrelemek için <strong>Sol Kanat</strong>, <strong>Merkez</strong> ve <strong>Sağ
+                        Kanat</strong> olmak üzere 3 stratejik gruba ayrılır.
+                </div>
+            </div>
+
+            <div class="holo-panel">
+                <div class="corner-tl"></div>
+                <div class="corner-br"></div>
+
+                <div class="panel-header">
+                    <span class="panel-title">KARŞITLIK ÖĞRENME (OBL)</span>
+                    <span class="panel-tag">OPTIMIZATION</span>
+                </div>
+
+                <div class="viz-box">
+                    <canvas id="c2"></canvas>
+                </div>
+
+                <div class="desc-box">
+                    Mevcut çözüm (<i>x</i>) ile arama uzayı sınırları (<i>a, b</i>) kullanılarak karşıt çözüm
+                    (<i>x&#774;</i>)
+                    üretilir.
+                    <span class="math-code">x̆ = a + b - x</span>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer">LION OPTIMIZATION ALGORITHM // HUNTING_MODE</div>
+    </div>
+
+    <script>
+        // === OTOMATİK ÖLÇEKLENDİRME ===
+        function resize() {
+            const container = document.querySelector('.slide-container');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+
+            container.style.transform = `scale(${scale}) translate3d(0,0,0)`;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        const dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+        function setupCanvas(id, w, h) {
+            const c = document.getElementById(id);
+            const ctx = c.getContext('2d');
+            c.width = w * dpr;
+            c.height = h * dpr;
+            ctx.scale(dpr, dpr);
+            return { ctx, w, h };
+        }
+
+        // ==========================================
+        // SOL PANEL: GRUP FORMASYONU (Değişmedi)
+        // ==========================================
+        const { ctx: ctx1 } = setupCanvas('c1', 400, 220);
+
+        const lions = [
+            { x: 80, y: 160, g: 'A' }, { x: 120, y: 150, g: 'B' }, { x: 160, y: 140, g: 'C' },
+            { x: 200, y: 130, g: 'D' },
+            { x: 240, y: 140, g: 'E' }, { x: 280, y: 150, g: 'F' }, { x: 320, y: 160, g: 'G' }
+        ];
+        const prey1 = { x: 200, y: 40 };
+        let t1 = 0;
+
+        function drawArrow(ctx, fromX, fromY, toX, toY, color) {
+            const angle = Math.atan2(toY - fromY, toX - fromX);
+            const headlen = 5;
+            ctx.strokeStyle = color; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(fromX, fromY); ctx.lineTo(toX, toY); ctx.stroke();
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.moveTo(toX, toY);
+            ctx.lineTo(toX - headlen * Math.cos(angle - Math.PI / 6), toY - headlen * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(toX - headlen * Math.cos(angle + Math.PI / 6), toY - headlen * Math.sin(angle + Math.PI / 6));
+            ctx.fill();
+        }
+
+        function anim1() {
+            ctx1.clearRect(0, 0, 400, 220);
+            t1 += 0.05;
+
+            // Prey
+            ctx1.fillStyle = '#ff3333';
+            ctx1.beginPath(); ctx1.arc(prey1.x, prey1.y, 6, 0, Math.PI * 2); ctx1.fill();
+            ctx1.font = '10px Orbitron-TR'; ctx1.fillText('PREY', prey1.x - 15, prey1.y - 10);
+
+            lions.forEach(l => {
+                ctx1.fillStyle = '#FFD700';
+                ctx1.beginPath(); ctx1.arc(l.x, l.y, 4, 0, Math.PI * 2); ctx1.fill();
+                ctx1.font = '9px Share Tech Mono-TR'; ctx1.fillText(l.g, l.x - 3, l.y + 15);
+
+                const dist = (Math.sin(t1 + l.x * 0.1) + 1) / 2 * 0.6 + 0.2;
+                const tx = l.x + (prey1.x - l.x) * dist;
+                const ty = l.y + (prey1.y - l.y) * dist;
+
+                drawArrow(ctx1, l.x, l.y, tx, ty, 'rgba(255, 215, 0, 0.6)');
+            });
+
+            ctx1.strokeStyle = '#666'; ctx1.beginPath();
+            ctx1.moveTo(80, 180); ctx1.lineTo(160, 180);
+            ctx1.moveTo(240, 180); ctx1.lineTo(320, 180);
+            ctx1.stroke();
+
+            ctx1.fillStyle = '#888'; ctx1.textAlign = 'center'; ctx1.font = '9px Orbitron-TR';
+            ctx1.fillText('SOL', 120, 195);
+            ctx1.fillText('MERKEZ', 200, 155);
+            ctx1.fillText('SAĞ', 280, 195);
+
+            requestAnimationFrame(anim1);
+        }
+        anim1();
+
+        // ==========================================
+        // SAĞ PANEL: OBL (OPPOSITION-BASED LEARNING)
+        // ==========================================
+        const { ctx: ctx2 } = setupCanvas('c2', 400, 220);
+
+        // Konfigürasyon
+        const axisY = 120; // Eksenin Y yüksekliği
+        const startX = 50; // a noktası
+        const endX = 350;  // b noktası
+        let timeOBL = 0;
+
+        function anim2() {
+            ctx2.clearRect(0, 0, 400, 220);
+            timeOBL += 0.04;
+
+            // 1. Eksen Çizgisi (Number Line)
+            ctx2.strokeStyle = '#fff'; ctx2.lineWidth = 2;
+            ctx2.beginPath();
+            ctx2.moveTo(startX - 20, axisY);
+            ctx2.lineTo(endX + 20, axisY);
+            ctx2.stroke();
+            // Eksen ucu oku
+            ctx2.beginPath(); ctx2.lineTo(endX + 20, axisY);
+            ctx2.lineTo(endX + 15, axisY - 4); ctx2.lineTo(endX + 15, axisY + 4); ctx2.fill();
+
+            // 2. Sınırlar (a ve b)
+            ctx2.setLineDash([4, 4]); ctx2.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            // a
+            ctx2.beginPath(); ctx2.moveTo(startX, axisY - 20); ctx2.lineTo(startX, axisY + 20); ctx2.stroke();
+            ctx2.fillStyle = '#fff'; ctx2.font = '14px Orbitron-TR'; ctx2.fillText('a', startX - 5, axisY + 35);
+            // b
+            ctx2.beginPath(); ctx2.moveTo(endX, axisY - 20); ctx2.lineTo(endX, axisY + 20); ctx2.stroke();
+            ctx2.fillText('b', endX - 5, axisY + 35);
+            ctx2.setLineDash([]);
+
+            // 3. Avcı (x) - Hareketli
+            // Avcı merkezden biraz sola konumlanıp salınım yapıyor
+            const osc = Math.sin(timeOBL) * 20;
+            const hunterPos = (startX + 80) + osc; // Sol tarafta bir yerde (a + 80px civarı)
+
+            // 4. Karşıt Nokta (Opposite x) Hesabı
+            // Formül: op = a + b - x
+            // Canvas koordinatlarına göre:
+            const oppositePos = startX + endX - hunterPos;
+
+            // 5. Prey (Ortada sabit veya hafif oynak, görsel zenginlik için)
+            const preyPos = (startX + endX) / 2; // Tam orta nokta
+            ctx2.font = '16px sans-serif'; ctx2.textAlign = 'center';
+            ctx2.fillStyle = '#ff3333'; // *** DEĞİŞİKLİK: KIRMIZI YAPILDI ***
+            ctx2.fillText('✖', preyPos, axisY + 5);
+            ctx2.font = '10px Orbitron-TR'; ctx2.fillText('PREY', preyPos, axisY + 20);
+
+
+            // 6. Avcıyı Çiz (x)
+            ctx2.fillStyle = '#FFD700'; // Gold
+            ctx2.beginPath(); ctx2.arc(hunterPos, axisY, 6, 0, Math.PI * 2); ctx2.fill();
+            ctx2.font = '12px Share Tech Mono-TR';
+            ctx2.fillText('x', hunterPos, axisY - 15); // x etiketi
+
+            // 7. Karşıt Noktayı Çiz (x̆)
+            ctx2.strokeStyle = '#FFD700'; ctx2.lineWidth = 2; ctx2.fillStyle = '#000';
+            ctx2.beginPath(); ctx2.arc(oppositePos, axisY, 6, 0, Math.PI * 2);
+            ctx2.fill(); ctx2.stroke(); // İçi boş çember
+            ctx2.fillStyle = '#fff';
+            ctx2.fillText('x̆', oppositePos, axisY - 15); // x tilde etiketi
+
+            // 8. Yay (Arc) - x'ten x̆'e
+            // Görseldeki kırmızı kesikli çizgi
+            ctx2.setLineDash([5, 5]);
+            ctx2.strokeStyle = '#ff3333'; // Kırmızı
+            ctx2.lineWidth = 1.5;
+            ctx2.beginPath();
+            ctx2.moveTo(hunterPos, axisY - 10);
+
+            // Bezier kontrol noktası (yukarıdan kavis versin)
+            const midX = (hunterPos + oppositePos) / 2;
+            const controlY = axisY - 80;
+
+            ctx2.quadraticCurveTo(midX, controlY, oppositePos, axisY - 10);
+            ctx2.stroke();
+
+            // 9. Alt Oklar (Sarı - Search Space Shrinking)
+            // Fig 4'teki alttaki sarı kavisli oklar
+            const arrowY = axisY + 40;
+            const arrowOffset = 10; // Hareket efekti
+            const shift = (Math.sin(timeOBL * 2) + 1) * 5; // Oklar içeri dışarı oynasın
+
+            ctx2.strokeStyle = '#FFD700'; ctx2.lineWidth = 3;
+
+            // Sol Ok (Saga dogru)
+            ctx2.beginPath();
+            ctx2.moveTo(startX + 10 + shift, arrowY);
+            ctx2.lineTo(startX + 50 + shift, arrowY);
+            ctx2.stroke();
+            // Ok ucu
+            ctx2.beginPath(); ctx2.moveTo(startX + 50 + shift, arrowY);
+            ctx2.lineTo(startX + 40 + shift, arrowY - 5);
+            ctx2.lineTo(startX + 40 + shift, arrowY + 5);
+            ctx2.fill();
+
+            // Sağ Ok (Sola dogru)
+            ctx2.beginPath();
+            ctx2.moveTo(endX - 10 - shift, arrowY);
+            ctx2.lineTo(endX - 50 - shift, arrowY);
+            ctx2.stroke();
+            // Ok ucu
+            ctx2.beginPath(); ctx2.moveTo(endX - 50 - shift, arrowY);
+            ctx2.lineTo(endX - 40 - shift, arrowY - 5);
+            ctx2.lineTo(endX - 40 - shift, arrowY + 5);
+            ctx2.fill();
+
+            requestAnimationFrame(anim2);
+        }
+        anim2();
+
+    </script>
+</body>
+
+</html>

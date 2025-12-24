@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=960, initial-scale=1">
+<title>LOA - Slide 6: Hunting Strategy 2 Fixed V5</title>
+    <link rel="stylesheet" href="fonts.css">
+<style>
+    
+
+    :root {
+        --gold: #FFD700;
+        --red-alert: #ff3333;
+        --bg: #050505;
+        --glass: rgba(20, 20, 20, 0.95);
+        --border: rgba(255, 255, 255, 0.15);
+    }
+
+    body {
+        margin: 0; padding: 0;
+        background-color: #000;
+        display: flex; justify-content: center; align-items: center;
+        height: 100vh;
+        font-family: 'Rajdhani-TR', sans-serif;
+        overflow: hidden;
+    }
+
+    /* === 960x540 SABİT SAHNE (Ölçeklenebilir) === */
+    .slide-container {
+        width: 960px; height: 540px;
+        position: relative;
+        background: radial-gradient(circle at 50% 30%, #1a1a1a 0%, #000 100%);
+        border: 1px solid #333;
+        box-shadow: 0 0 60px rgba(0,0,0,1);
+        overflow: hidden;
+        box-sizing: border-box;
+        /* SAFARI VE MOBİL İÇİN ÖLÇEKLENDİRME */
+        transform-origin: center center;
+    }
+
+    /* === ARKA PLAN GRID === */
+    .grid-bg {
+        position: absolute; inset: 0;
+        background: 
+            linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px);
+        background-size: 40px 40px;
+        opacity: 0.3; pointer-events: none;
+    }
+
+    /* === BAŞLIK ALANI === */
+    .header-area {
+        position: absolute;
+        top: 25px; left: 40px;
+        z-index: 10;
+        border-left: 4px solid var(--gold);
+        padding-left: 15px;
+    }
+
+    .header-area span {
+        font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+        color: var(--gold);
+        font-size: 10px; letter-spacing: 4px;
+        display: block; margin-bottom: 3px; opacity: 0.9;
+    }
+
+    h1 {
+        font-family: 'Rajdhani-TR', sans-serif, sans-serif;
+        font-size: 38px; font-weight: 900;
+        margin: 0; color: #fff;
+        text-transform: uppercase; line-height: 1;
+        text-shadow: 0 0 15px rgba(255, 215, 0, 0.2);
+    }
+
+    /* === İÇERİK DÜZENİ === */
+    .content-split {
+        position: absolute; top: 100px; left: 40px; right: 40px; 
+        bottom: 60px;
+        display: flex; flex-direction: column; gap: 15px;
+        z-index: 10;
+    }
+
+    /* PANEL STİLİ */
+    .tech-panel {
+        background: var(--glass);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        position: relative;
+        display: flex;
+        backdrop-filter: blur(5px);
+        -webkit-backdrop-filter: blur(5px); /* Safari Fix */
+    }
+    .panel-tag {
+        position: absolute; top: 0; left: 0;
+        background: rgba(255,215,0,0.1); color: var(--gold);
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 9px;
+        padding: 2px 6px; border-bottom-right-radius: 6px;
+        border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+
+    /* ÜST PANEL (Fig 3) */
+    .panel-top { flex: 1.5; display: flex; }
+    .canvas-area-top { flex: 2; border-right: 1px solid var(--border); position: relative; }
+    .info-area-top { 
+        flex: 1; padding: 20px; 
+        display: flex; flex-direction: column; justify-content: center; gap: 15px;
+    }
+
+    /* Lejant */
+    .legend-box {
+        position: absolute; bottom: 10px; right: 10px;
+        background: rgba(0,0,0,0.8);
+        border: 1px solid #444;
+        padding: 5px 8px;
+        border-radius: 4px;
+        display: flex; flex-direction: column; gap: 3px;
+        z-index: 5;
+    }
+    .legend-item {
+        display: flex; align-items: center; gap: 6px;
+        font-family: 'Rajdhani-TR', sans-serif; font-size: 9px; color: #aaa;
+    }
+    .dot { width: 6px; height: 6px; border-radius: 50%; }
+    .line { width: 12px; height: 2px; }
+
+    /* ALT PANEL (OBL) */
+    .panel-bot { flex: 1; display: flex; }
+    .canvas-area-bot { flex: 2; border-right: 1px solid var(--border); position: relative; }
+    .info-area-bot { 
+        flex: 1; padding: 15px; 
+        display: flex; flex-direction: column; 
+        justify-content: center;
+        align-items: center; 
+        gap: 10px;
+    }
+
+    /* FORMÜL KARTLARI */
+    .formula-box {
+        background: rgba(255,255,255,0.03);
+        border-left: 3px solid var(--gold);
+        padding: 10px; margin-bottom: 0;
+        width: 90%;
+    }
+    .f-title { font-family: 'Rajdhani-TR', sans-serif; font-size: 11px; color: #fff; margin-bottom: 4px; font-weight: bold; }
+    .f-code { font-family: 'Rajdhani-TR', sans-serif; font-size: 11px; color: #ccc; }
+    .hl-gold { color: var(--gold); font-weight: bold; }
+    .hl-red { color: var(--red-alert); font-weight: bold; }
+
+    /* CANVAS */
+    canvas { width: 100%; height: 100%; display: block; }
+
+    /* FOOTER */
+    .footer-panel {
+        position: absolute;
+        bottom: 15px; left: 40px; right: 40px;
+        display: flex; justify-content: space-between;
+        padding-top: 8px;
+        border-top: 1px solid rgba(255,255,255,0.1);
+        font-family: monospace;
+        color: rgba(255,255,255,0.3);
+        font-size: 9px;
+        letter-spacing: 1px;
+        z-index: 20;
+    }
+
+</style>
+</head>
+<body>
+
+    <div class="slide-container" id="slide">
+        <div class="grid-bg"></div>
+
+        <div class="header-area">
+            <span>SİSTEM ANALİZİ // 06</span>
+            <h1>AVLANMA STRATEJİSİ 2</h1>
+        </div>
+
+        <div class="content-split">
+            
+            <div class="tech-panel panel-top">
+                <div class="panel-tag">ATTACK & ESCAPE (FIG 3)</div>
+                
+                <div class="canvas-area-top">
+                    <canvas id="canvas-fig3"></canvas>
+                    <div class="legend-box">
+                        <div class="legend-item">
+                            <div class="dot" style="background: #FFD700;"></div> <span>Hunter</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="dot" style="border: 1px solid #FF3333;"></div> <span>Dummy Prey</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="line" style="background: #FFD700;"></div> <span>Attack</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="line" style="background: #fff; border-bottom:1px dashed #fff; height:0;"></div> <span>Escape</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="info-area-top">
+                    <div class="formula-box" style="border-color: var(--red-alert);">
+                        <div class="f-title">AVIN KAÇIŞI</div>
+                        <div class="f-code">
+                            <span class="hl-red">P'</span> = <span class="hl-red">P</span> + rand() × PI × (<span class="hl-red">P</span> - <span class="hl-gold">H</span>)
+                        </div>
+                    </div>
+                    <div class="formula-box">
+                        <div class="f-title">KUŞATMA</div>
+                        <div class="f-code">
+                            <span class="hl-gold">H'</span> = rand((2×<span class="hl-red">P</span> - <span class="hl-gold">H</span>), <span class="hl-red">P</span>)
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tech-panel panel-bot">
+                <div class="panel-tag">OPPOSITION-BASED LEARNING</div>
+                
+                <div class="canvas-area-bot">
+                    <canvas id="canvas-obl"></canvas>
+                </div>
+
+                <div class="info-area-bot">
+                    
+                    <div class="formula-box" style="border-color: var(--red-alert); transform: translateY(-15px);">
+                        <div class="f-title">KARŞIT KONUM</div>
+                        <div class="f-code">
+                            <span class="hl-red">X'</span> = Min + Max - <span class="hl-gold">X</span>
+                        </div>
+                    </div>
+
+                    <div class="formula-box" style="transform: translateY(-15px);"> 
+                        <div style="font-family:'Rajdhani-TR', sans-serif; font-size:10px; color:#aaa; line-height:1.3; text-align: left;">
+                            Çözüm uzayını taramak için simetrik zıt nokta.
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <div class="footer-panel">
+            <div>>> DURUM: AKTİF</div>
+            <div>LION OPTIMIZATION ALGORITHM</div>
+        </div>
+    </div>
+
+    <script>
+        // === OTOMATİK ÖLÇEKLENDİRME (RESPONSIVE) ===
+        function resize() {
+            const container = document.getElementById('slide');
+            const targetWidth = 960;
+            const targetHeight = 540;
+            const windowWidth = window.innerWidth;
+            const windowHeight = window.innerHeight;
+            
+            const scale = Math.min(windowWidth / targetWidth, windowHeight / targetHeight);
+            
+            // Eğer ekran küçükse ölçekle, büyükse 1 olsun (veya büyütmek isterseniz scale bırakın)
+            container.style.transform = `scale(${scale})`;
+        }
+        window.addEventListener('resize', resize);
+        resize(); // İlk yüklemede çalıştır
+
+        window.onload = function() {
+            // === DÜZELTME: dpr değerini en az 2 olacak şekilde zorluyoruz ===
+            // Bu sayede zoom yapıldığında (tam ekranda) canvas bulanıklaşmayacak.
+            const dpr = Math.max(window.devicePixelRatio || 1, 2);
+
+            // ==========================================
+            // FIG 3: SALDIRI VEKTÖRÜ (ÜST)
+            // ==========================================
+            const c3 = document.getElementById('canvas-fig3');
+            const ctx3 = c3.getContext('2d');
+            const r3 = c3.getBoundingClientRect();
+            // getBoundingClientRect scale'den etkilenebilir, sabit boyut verelim
+            const w = 450; // Tahmini genişlik
+            const h = 200; // Tahmini yükseklik
+            // Canvas boyutunu CSS ile değil JS ile sabitleyelim ki çizim kaymasın
+            // Ancak layout flex olduğu için dinamik almak daha iyi, scale etkisini tersine çevirelim
+            
+            // Basitçe parent'ın boyutunu alalım
+            const pTop = document.querySelector('.canvas-area-top');
+            c3.width = pTop.clientWidth * dpr;
+            c3.height = pTop.clientHeight * dpr;
+            ctx3.scale(dpr, dpr);
+
+            let t3 = 0;
+            const cw3 = pTop.clientWidth; 
+            const ch3 = pTop.clientHeight;
+            const pad = 35; 
+
+            const preyBase = { x: cw3 * 0.75, y: ch3 * 0.3 };
+            const hunterBase = { x: cw3 * 0.25, y: ch3 * 0.7 };
+
+            function drawGrid() {
+                ctx3.strokeStyle = '#333'; ctx3.lineWidth = 1;
+                ctx3.beginPath(); ctx3.moveTo(pad, pad); ctx3.lineTo(pad, ch3-pad); ctx3.stroke(); 
+                ctx3.beginPath(); ctx3.moveTo(pad, ch3-pad); ctx3.lineTo(cw3-pad, ch3-pad); ctx3.stroke(); 
+
+                const steps = 3; 
+                ctx3.font = '10px Share Tech Mono-TR'; ctx3.textAlign='center'; ctx3.textBaseline='middle';
+                
+                for(let i=0; i<steps; i++) {
+                    let yPos = pad + i*((ch3-2*pad)/(steps-1));
+                    let valY = 4 - i*2;
+                    ctx3.fillStyle = '#111'; ctx3.strokeStyle='#555';
+                    ctx3.beginPath(); ctx3.arc(pad, yPos, 8, 0, Math.PI*2); ctx3.fill(); ctx3.stroke();
+                    ctx3.fillStyle = '#888'; ctx3.fillText(valY, pad, yPos);
+
+                    if(i > 0) {
+                        let xPos = pad + i*((cw3-2*pad)/(steps-1));
+                        let valX = i*2;
+                        ctx3.fillStyle = '#111'; ctx3.strokeStyle='#555';
+                        ctx3.beginPath(); ctx3.arc(xPos, ch3-pad, 8, 0, Math.PI*2); ctx3.fill(); ctx3.stroke();
+                        ctx3.fillStyle = '#888'; ctx3.fillText(valX, xPos, ch3-pad);
+                    }
+                }
+            }
+
+            function drawArrow(from, to, color, dashed=false) {
+                const ang = Math.atan2(to.y-from.y, to.x-from.x);
+                ctx3.strokeStyle = color; ctx3.lineWidth = 1.5;
+                if(dashed) ctx3.setLineDash([4,3]); else ctx3.setLineDash([]);
+                
+                ctx3.beginPath(); ctx3.moveTo(from.x, from.y); ctx3.lineTo(to.x, to.y); ctx3.stroke();
+                
+                ctx3.setLineDash([]); ctx3.fillStyle = color;
+                ctx3.beginPath();
+                ctx3.moveTo(to.x, to.y);
+                ctx3.lineTo(to.x - 6*Math.cos(ang - Math.PI/6), to.y - 6*Math.sin(ang - Math.PI/6));
+                ctx3.lineTo(to.x - 6*Math.cos(ang + Math.PI/6), to.y - 6*Math.sin(ang + Math.PI/6));
+                ctx3.fill();
+            }
+
+            function anim3() {
+                ctx3.clearRect(0,0,cw3,ch3);
+                t3 += 0.02;
+                drawGrid();
+
+                const ph = (Math.sin(t3) + 1) / 2;
+
+                let hX = hunterBase.x + (preyBase.x - hunterBase.x)*0.4*ph;
+                let hY = hunterBase.y + (preyBase.y - hunterBase.y)*0.4*ph;
+
+                let vecX = preyBase.x - hX;
+                let vecY = preyBase.y - hY;
+                let pX = preyBase.x + vecX*0.6*ph; 
+                let pY = preyBase.y + vecY*0.6*ph;
+
+                pX = Math.min(cw3-pad-15, Math.max(pad+15, pX));
+                pY = Math.min(ch3-pad-15, Math.max(pad+15, pY));
+
+                ctx3.fillStyle = '#FFD700'; ctx3.beginPath(); ctx3.arc(hX, hY, 5, 0, Math.PI*2); ctx3.fill();
+                ctx3.textAlign='left'; ctx3.fillText("HUNTER", hX+8, hY+4);
+
+                ctx3.strokeStyle = '#ff3333'; ctx3.lineWidth=2; 
+                ctx3.beginPath(); ctx3.arc(preyBase.x, preyBase.y, 5, 0, Math.PI*2); ctx3.stroke();
+
+                drawArrow({x:hX, y:hY}, preyBase, '#FFD700');
+
+                if(ph > 0.1) {
+                    drawArrow(preyBase, {x:pX, y:pY}, '#fff', true);
+                    ctx3.fillStyle = '#ff3333'; ctx3.beginPath(); ctx3.arc(pX, pY, 4, 0, Math.PI*2); ctx3.fill();
+                    ctx3.fillStyle = '#ff3333'; ctx3.fillText("P'", pX+8, pY+4);
+                } else {
+                    ctx3.fillStyle = '#ff3333'; ctx3.fillText("PREY", preyBase.x+8, preyBase.y+4);
+                }
+
+                requestAnimationFrame(anim3);
+            }
+            anim3();
+
+            // ==========================================
+            // OBL (ALT)
+            // ==========================================
+            const cObl = document.getElementById('canvas-obl');
+            const oCtx = cObl.getContext('2d');
+            
+            const pBot = document.querySelector('.canvas-area-bot');
+            cObl.width = pBot.clientWidth * dpr;
+            cObl.height = pBot.clientHeight * dpr;
+            oCtx.scale(dpr, dpr);
+
+            let t2 = 0;
+            const cwObl = pBot.clientWidth;
+            const chObl = pBot.clientHeight;
+            const cy = chObl / 2;
+
+            function animObl() {
+                oCtx.clearRect(0,0,cwObl,chObl);
+                t2 += 0.02;
+
+                const m = 30; const len = cwObl - 60;
+
+                oCtx.strokeStyle = '#444'; oCtx.lineWidth=1;
+                oCtx.beginPath(); oCtx.moveTo(m, cy); oCtx.lineTo(m+len, cy); oCtx.stroke();
+
+                oCtx.fillStyle = '#888'; oCtx.font = '10px monospace'; oCtx.textAlign='center';
+                oCtx.fillText('Min', m, cy+15); oCtx.fillText('Max', m+len, cy+15);
+                oCtx.fillRect(m, cy-4, 1, 8); oCtx.fillRect(m+len, cy-4, 1, 8);
+
+                const v = (Math.sin(t2)+1)/2;
+                const x = m + v*len;
+                const xOpp = m + (1-v)*len;
+
+                oCtx.fillStyle = '#FFD700'; oCtx.beginPath(); oCtx.arc(x, cy, 5, 0, Math.PI*2); oCtx.fill();
+                oCtx.fillText('X', x, cy-12);
+
+                oCtx.fillStyle = '#ff3333'; oCtx.beginPath(); oCtx.arc(xOpp, cy, 5, 0, Math.PI*2); oCtx.fill();
+                oCtx.fillText("X'", xOpp, cy-12);
+
+                oCtx.strokeStyle = 'rgba(255, 50, 50, 0.4)'; oCtx.setLineDash([3,3]);
+                oCtx.beginPath(); oCtx.moveTo(x, cy); 
+                oCtx.quadraticCurveTo(cwObl/2, cy-25, xOpp, cy); oCtx.stroke();
+                oCtx.setLineDash([]);
+
+                oCtx.fillStyle = '#555'; oCtx.fillRect(m+len/2-1, cy-6, 2, 12);
+
+                requestAnimationFrame(animObl);
+            }
+            animObl();
+        };
+    </script>
+</body>
+</html>
